@@ -1,0 +1,134 @@
+/* ============================================================
+   МАРГИНАЛИИ — библиотека
+   Данные восстановлены по скриншотам Goodreads (ноябрь 2026).
+   Поля:
+     g      — жанры (первый — основной, задаёт палитру обложки)
+     my     — моя оценка (0 = не оценено)
+     gr     — средний балл Goodreads
+     s      — статус: read | reading | paused | backlog
+     d      — дата добавления
+   Статусы «paused» у четырёх книг 2020 года — моя реклассификация:
+   по Goodreads они «currently reading», но открыты с января 2020.
+   ============================================================ */
+
+const GENRES = {
+  'ru-classic':  { label: 'Русская классика',        short: 'Рус. классика', c1: '#16233f', c2: '#2c4566', ink: '#f1e6cf', acc: '#d9b26a' },
+  'existential': { label: 'Экзистенциализм',         short: 'Экзистенциализм',    c1: '#2a1a1c', c2: '#4a2b2a', ink: '#f4e4d5', acc: '#e08a6a' },
+  'scifi':       { label: 'Фантастика',              short: 'Фантастика',    c1: '#0e2a2b', c2: '#164a44', ink: '#e3f3e6', acc: '#9fe6b8' },
+  'dystopia':    { label: 'Антиутопия',              short: 'Антиутопия',    c1: '#2b150e', c2: '#5a2a14', ink: '#f6e3cd', acc: '#f0844e' },
+  'postmodern':  { label: 'Постмодерн и сатира',     short: 'Постмодерн',    c1: '#231b33', c2: '#3b2a4d', ink: '#f0e6f7', acc: '#c9a6e8' },
+  'nonfiction':  { label: 'Нон-фикшн',               short: 'Нон-фикшн',     c1: '#1c1c17', c2: '#33332a', ink: '#efe9d3', acc: '#dcc07a' },
+  'novel':       { label: 'Роман',                   short: 'Роман',         c1: '#14251c', c2: '#2a4433', ink: '#e8efdc', acc: '#a8c98b' },
+  'thriller':    { label: 'Триллер и хоррор',        short: 'Триллер',       c1: '#1c0d10', c2: '#3d151b', ink: '#f6dcdc', acc: '#e05a5a' }
+};
+
+const BOOKS = [
+  { id:'mother-night', t:'Mother Night', a:'Курт Воннегут', k:'vonnegut', g:['postmodern','novel'], c:'США', y:1961, gr:4.24, my:0, s:'backlog', d:'2026-11-22', n:'' },
+  { id:'white-nights', t:'White Nights', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic','existential'], c:'Россия', y:1848, gr:4.05, my:0, s:'backlog', d:'2026-11-21', n:'' },
+  { id:'blindness', t:'Blindness', a:'Жозе Сарамаго', k:'saramago', g:['dystopia','novel'], c:'Португалия', y:1995, gr:4.19, my:0, s:'backlog', d:'2026-11-21', n:'' },
+  { id:'unbearable-lightness', t:'Невыносимая лёгкость бытия', a:'Милан Кундера', k:'kundera', g:['existential','novel'], c:'Чехия', y:1984, gr:4.10, my:0, s:'backlog', d:'2026-11-21', n:'' },
+  { id:'the-fall', t:'Падение', a:'Альбер Камю', k:'camus', g:['existential'], c:'Франция', y:1956, gr:4.02, my:0, s:'backlog', d:'2026-11-21', n:'' },
+  { id:'nausea', t:'Тошнота', a:'Жан-Поль Сартр', k:'sartre', g:['existential'], c:'Франция', y:1938, gr:3.93, my:0, s:'reading', d:'2026-11-21', n:'Открыта в ноябре 2026 — первый Сартр на полке.' },
+  { id:'children-of-dune', t:'Children of Dune', a:'Фрэнк Герберт', k:'herbert', g:['scifi'], c:'США', y:1976, gr:3.95, my:4.0, s:'read', d:'2026-11-21', n:'Третья «Дюна» — первая трещина: 4.0 после двух 4.5.' },
+  { id:'dune-messiah', t:'Dune Messiah', a:'Фрэнк Герберт', k:'herbert', g:['scifi'], c:'США', y:1969, gr:3.90, my:4.5, s:'read', d:'2026-11-21', n:'' },
+  { id:'dune', t:'Dune', a:'Фрэнк Герберт', k:'herbert', g:['scifi'], c:'США', y:1965, gr:4.29, my:4.5, s:'read', d:'2026-11-21', n:'' },
+  { id:'golovlyov', t:'Господа Головлёвы', a:'Михаил Салтыков-Щедрин', k:'saltykov', g:['ru-classic'], c:'Россия', y:1880, gr:4.12, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'empire-v', t:'Empire V', a:'Виктор Пелевин', k:'pelevin', g:['postmodern'], c:'Россия', y:2006, gr:3.90, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'buddha-finger', t:'Чапаев и Пустота', a:'Виктор Пелевин', k:'pelevin', g:['postmodern'], c:'Россия', y:1996, gr:4.24, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'fight-club', t:'Fight Club', a:'Чак Паланик', k:'palahniuk', g:['postmodern'], c:'США', y:1996, gr:4.18, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'cuckoo', t:"One Flew Over the Cuckoo's Nest", a:'Кен Кизи', k:'kesey', g:['novel','postmodern'], c:'США', y:1962, gr:4.20, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'cats-cradle', t:"Cat's Cradle", a:'Курт Воннегут', k:'vonnegut', g:['postmodern','scifi'], c:'США', y:1963, gr:4.15, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'flowers-algernon', t:'Flowers for Algernon', a:'Дэниел Киз', k:'keyes', g:['scifi','novel'], c:'США', y:1966, gr:4.25, my:5.0, s:'read', d:'2026-11-20', n:'Одна из тех книг, после которых неделю не читаешь.' },
+  { id:'morphine', t:'Морфий', a:'Михаил Булгаков', k:'bulgakov', g:['ru-classic','novel'], c:'Россия', y:1926, gr:4.06, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'country-doctor', t:"Записки юного врача", a:'Михаил Булгаков', k:'bulgakov', g:['ru-classic'], c:'Россия', y:1925, gr:4.29, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'master-margarita', t:'Мастер и Маргарита', a:'Михаил Булгаков', k:'bulgakov', g:['ru-classic','postmodern'], c:'Россия', y:1967, gr:4.27, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'heart-of-a-dog', t:'Собачье сердце', a:'Михаил Булгаков', k:'bulgakov', g:['ru-classic'], c:'Россия', y:1925, gr:4.07, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'we', t:'Мы', a:'Евгений Замятин', k:'zamyatin', g:['dystopia','scifi'], c:'Россия', y:1920, gr:3.87, my:0, s:'backlog', d:'2026-11-20', n:'' },
+  { id:'solaris', t:'Солярис', a:'Станислав Лем', k:'lem', g:['scifi'], c:'Польша', y:1961, gr:3.98, my:5.0, s:'read', d:'2026-11-20', n:'Оценка выше толпы на целый балл.' },
+  { id:'flow-my-tears', t:'Flow My Tears, the Policeman Said', a:'Филип К. Дик', k:'dick', g:['scifi'], c:'США', y:1974, gr:3.91, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'valis', t:'VALIS', a:'Филип К. Дик', k:'dick', g:['scifi'], c:'США', y:1981, gr:3.91, my:0, s:'backlog', d:'2026-11-20', n:'' },
+  { id:'androids', t:'Do Androids Dream of Electric Sheep?', a:'Филип К. Дик', k:'dick', g:['scifi'], c:'США', y:1968, gr:4.09, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'perfume', t:'Парфюмер', a:'Патрик Зюскинд', k:'suskind', g:['thriller','novel'], c:'Германия', y:1985, gr:4.04, my:0, s:'backlog', d:'2026-11-20', n:'' },
+  { id:'brave-new-world', t:'Brave New World', a:'Олдос Хаксли', k:'huxley', g:['dystopia','scifi'], c:'Великобритания', y:1932, gr:3.98, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'animal-farm', t:'Animal Farm', a:'Джордж Оруэлл', k:'orwell', g:['dystopia'], c:'Великобритания', y:1945, gr:4.03, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'stranger', t:'The Stranger', a:'Альбер Камю', k:'camus', g:['existential'], c:'Франция', y:1942, gr:4.03, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'doomed-city', t:'Град обречённый', a:'Братья Стругацкие', k:'strugatsky', g:['scifi','dystopia'], c:'Россия', y:1972, gr:4.16, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'hard-to-be-god', t:'Трудно быть богом', a:'Братья Стругацкие', k:'strugatsky', g:['scifi'], c:'Россия', y:1964, gr:4.11, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'roadside-picnic', t:'Пикник на обочине', a:'Братья Стругацкие', k:'strugatsky', g:['scifi'], c:'Россия', y:1972, gr:4.11, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'gambler', t:'Игрок', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic'], c:'Россия', y:1866, gr:3.91, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'demons', t:'Бесы', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic'], c:'Россия', y:1872, gr:4.31, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'idiot', t:'Идиот', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic'], c:'Россия', y:1869, gr:4.21, my:5.0, s:'read', d:'2026-11-20', n:'' },
+  { id:'notes-underground', t:'Записки из подполья', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic','existential'], c:'Россия', y:1864, gr:4.16, my:4.5, s:'read', d:'2026-11-20', n:'' },
+  { id:'brothers-k', t:'Братья Карамазовы', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic'], c:'Россия', y:1880, gr:4.40, my:5.0, s:'read', d:'2026-11-20', n:'Точка отсчёта. Всё остальное измеряется по ней.' },
+  { id:'ivan-ilych', t:'Смерть Ивана Ильича', a:'Лев Толстой', k:'tolstoy', g:['ru-classic'], c:'Россия', y:1886, gr:4.14, my:5.0, s:'read', d:'2026-11-20', n:'' },
+  { id:'how-to-fail', t:'How to Fail at Almost Everything and Still Win Big', a:'Скотт Адамс', k:'adams', g:['nonfiction'], c:'США', y:2013, gr:4.06, my:0, s:'paused', d:'2020-01-27', n:'Открыта в январе 2020 и не закрыта.' },
+  { id:'innovators-dilemma', t:"The Innovator's Dilemma", a:'Клейтон Кристенсен', k:'christensen', g:['nonfiction'], c:'США', y:1997, gr:4.04, my:0, s:'backlog', d:'2020-01-27', n:'' },
+  { id:'four-hour', t:'The 4-Hour Workweek', a:'Тимоти Феррис', k:'ferriss', g:['nonfiction'], c:'США', y:2007, gr:3.90, my:0, s:'backlog', d:'2020-01-26', n:'' },
+  { id:'atomic-habits', t:'Atomic Habits', a:'Джеймс Клир', k:'clear', g:['nonfiction'], c:'США', y:2018, gr:4.30, my:0, s:'backlog', d:'2020-01-26', n:'' },
+  { id:'digital-minimalism', t:'Digital Minimalism', a:'Кэл Ньюпорт', k:'newport', g:['nonfiction'], c:'США', y:2019, gr:4.05, my:0, s:'paused', d:'2020-01-26', n:'Открыта в январе 2020 и не закрыта.' },
+  { id:'principles', t:'Principles: Life and Work', a:'Рэй Далио', k:'dalio', g:['nonfiction'], c:'США', y:2017, gr:4.09, my:0, s:'paused', d:'2020-01-26', n:'Открыта в январе 2020 и не закрыта.' },
+  { id:'bezos-letters', t:'The Bezos Letters', a:'Стив Андерсон', k:'anderson', g:['nonfiction'], c:'США', y:2019, gr:3.95, my:4.0, s:'read', d:'2020-01-26', n:'' },
+  { id:'camera-obscura', t:'Камера обскура', a:'Владимир Набоков', k:'nabokov', g:['ru-classic','novel'], c:'Россия', y:1932, gr:4.02, my:5.0, s:'read', d:'2018-11-04', n:'' },
+  { id:'despair', t:'Отчаяние', a:'Владимир Набоков', k:'nabokov', g:['ru-classic'], c:'Россия', y:1934, gr:3.90, my:4.0, s:'read', d:'2018-11-04', n:'' },
+  { id:'red-dragon', t:'Red Dragon', a:'Томас Харрис', k:'harris', g:['thriller'], c:'США', y:1981, gr:4.07, my:4.5, s:'read', d:'2018-10-26', n:'' },
+  { id:'skin-in-game', t:'Skin in the Game', a:'Нассим Талеб', k:'taleb', g:['nonfiction'], c:'США', y:2018, gr:3.91, my:0, s:'paused', d:'2018-10-26', n:'Висит с 2018-го.' },
+  { id:'on-madness', t:'О безумии', a:'Лев Толстой', k:'tolstoy', g:['ru-classic','nonfiction'], c:'Россия', y:1888, gr:3.67, my:4.5, s:'read', d:'2016-09-04', n:'' },
+  { id:'blue-ocean', t:'Blue Ocean Strategy', a:'Чан Ким, Рене Моборн', k:'kim', g:['nonfiction'], c:'США', y:2005, gr:4.01, my:5.0, s:'read', d:'2016-09-03', n:'' },
+  { id:'last-lecture', t:'The Last Lecture', a:'Рэнди Пауш', k:'pausch', g:['nonfiction'], c:'США', y:2008, gr:4.26, my:5.0, s:'read', d:'2016-09-03', n:'' },
+  { id:'outliers', t:'Гении и аутсайдеры', a:'Малкольм Гладуэлл', k:'gladwell', g:['nonfiction'], c:'США', y:2008, gr:4.19, my:4.5, s:'read', d:'2015-07-21', n:'' },
+  { id:'black-swan', t:'Чёрный лебедь', a:'Нассим Талеб', k:'taleb', g:['nonfiction'], c:'США', y:2007, gr:3.96, my:4.5, s:'read', d:'2015-07-07', n:'' },
+  { id:'japan-zen', t:'Япония. Год в дзен-буддийском монастыре', a:'Янвиллем ван де Ветеринг', k:'wetering', g:['nonfiction'], c:'Нидерланды', y:1975, gr:4.11, my:4.5, s:'read', d:'2015-06-26', n:'' },
+  { id:'holographic', t:'The Holographic Universe', a:'Майкл Талбот', k:'talbot', g:['nonfiction'], c:'США', y:1991, gr:4.09, my:5.0, s:'read', d:'2015-06-26', n:'' },
+  { id:'rabbit-hole', t:'Кроличья нора, или Что мы знаем о себе и Вселенной', a:'Уильям Арнтц', k:'arntz', g:['nonfiction'], c:'США', y:2005, gr:4.26, my:5.0, s:'read', d:'2015-05-14', n:'' },
+  { id:'steppenwolf', t:'Степной волк', a:'Герман Гессе', k:'hesse', g:['existential','novel'], c:'Германия', y:1927, gr:4.13, my:5.0, s:'read', d:'2015-01-23', n:'' },
+  { id:'shantaram', t:'Shantaram', a:'Грегори Дэвид Робертс', k:'roberts', g:['novel'], c:'Австралия', y:2003, gr:4.28, my:5.0, s:'read', d:'2015-01-15', n:'' },
+  { id:'demian', t:'Демиан', a:'Герман Гессе', k:'hesse', g:['existential','novel'], c:'Германия', y:1919, gr:4.14, my:4.5, s:'read', d:'2014-08-20', n:'' },
+  { id:'siddhartha', t:'Сиддхартха', a:'Герман Гессе', k:'hesse', g:['existential','novel'], c:'Германия', y:1922, gr:4.09, my:5.0, s:'read', d:'2014-03-06', n:'' },
+  { id:'scanner-darkly', t:'A Scanner Darkly', a:'Филип К. Дик', k:'dick', g:['scifi'], c:'США', y:1977, gr:4.02, my:5.0, s:'read', d:'2014-02-02', n:'' },
+  { id:'ubik', t:'Ubik', a:'Филип К. Дик', k:'dick', g:['scifi'], c:'США', y:1969, gr:4.11, my:5.0, s:'read', d:'2014-02-02', n:'' },
+  { id:'good-to-great', t:'Good to Great', a:'Джим Коллинз', k:'collins', g:['nonfiction'], c:'США', y:2001, gr:4.12, my:5.0, s:'read', d:'2013-10-15', n:'' },
+  { id:'don-juan', t:'The Teachings of Don Juan', a:'Карлос Кастанеда', k:'castaneda', g:['nonfiction'], c:'США', y:1968, gr:3.93, my:4.5, s:'read', d:'2013-09-12', n:'' },
+  { id:'atlas-2', t:'Атлант расправил плечи. Том 2', a:'Айн Рэнд', k:'rand', g:['novel','existential'], c:'США', y:1957, gr:4.37, my:4.5, s:'read', d:'2013-08-25', n:'' },
+  { id:'atlas-1', t:'Атлант расправил плечи. Том 1', a:'Айн Рэнд', k:'rand', g:['novel','existential'], c:'США', y:1957, gr:4.24, my:4.5, s:'read', d:'2013-08-25', n:'' }
+];
+
+/* ---------- 2027 ---------- */
+
+const PLAN_2027 = [
+  { q:1, p:1, t:'VALIS', a:'Филип К. Дик', k:'dick', g:'scifi', why:'Пятая книга Дика и единственная, оставшаяся в беклоге.' },
+  { q:1, p:1, t:'Процесс', a:'Франц Кафка', k:'kafka', g:'existential', why:'Дыра №1: Кафки нет вообще, при том что Булгаков, Пелевин и Камю стоят рядом.' },
+  { q:1, p:2, t:'Мы', a:'Евгений Замятин', k:'zamyatin', g:'dystopia', why:'Последний камень триады: Оруэлл — Хаксли — Замятин.' },
+  { q:1, p:3, t:'Белая гвардия', a:'Михаил Булгаков', k:'bulgakov', g:'ru-classic', why:'Пятый Булгаков: единственный крупный роман, которого нет.' },
+  { q:2, p:1, t:'Тошнота', a:'Жан-Поль Сартр', k:'sartre', g:'existential', why:'Дочитать открытое с ноября. Роман, с которого начинается экзистенциализм.' },
+  { q:2, p:1, t:'Падение', a:'Альбер Камю', k:'camus', g:'existential', why:'Второй Камю — короткий и злой.' },
+  { q:2, p:2, t:'Обделённые', a:'Урсула Ле Гуин', k:'leguin', g:'scifi', why:'Вторая женщина-автор за 13 лет. Утопия и антропология.' },
+  { q:2, p:3, t:'Парфюмер', a:'Патрик Зюскинд', k:'suskind', g:'thriller', why:'Беклог с 2026-го. Один из двух триллеров на полке.' },
+  { q:3, p:1, t:'Вымыслы', a:'Хорхе Луис Борхес', k:'borges', g:'postmodern', why:'Дыра №1 после Кафки: прямой предшественник Дика и Пелевина.' },
+  { q:3, p:1, t:'Бегуны', a:'Ольга Токарчук', k:'tokarczuk', g:'novel', why:'Третья женщина-автор. Фрагмент как форма — мост к вашей нон-фикшн-фазе.' },
+  { q:3, p:2, t:'Улитка на склоне', a:'Братья Стругацкие', k:'strugatsky', g:'scifi', why:'Самый странный их текст. Закрывает контур Стругацких.' },
+  { q:3, p:3, t:'Слепота', a:'Жозе Сарамаго', k:'saramago', g:'dystopia', why:'Беклог с 2026-го. Антиутопия без фантастики.' },
+  { q:4, p:1, t:'Подросток', a:'Фёдор Достоевский', k:'dostoevsky', g:'ru-classic', why:'Седьмой Достоевский. Единственный крупный роман, которого нет.' },
+  { q:4, p:1, t:'Омон Ра', a:'Виктор Пелевин', k:'pelevin', g:'postmodern', why:'Ранний Пелевин — до «Generation П». Космос как советская метафора.' },
+  { q:4, p:2, t:'Нарцисс и Златоуст', a:'Герман Гессе', k:'hesse', g:'existential', why:'Четвёртый Гессе: три книги, средняя 4.83.' },
+  { q:4, p:3, t:'Думать системами', a:'Донелла Медоуз', k:'meadows', g:'nonfiction', why:'Единственный нон-фикшн, который стоит вернуть: системы, петли, рычаги.' }
+];
+
+const SKIP_2027 = [
+  { t:'The 4-Hour Workweek', why:'Фаза 2020 года. Вы её уже прошли.' },
+  { t:'Atomic Habits', why:'Полезно, но не про ваш вкус. Не тратьте слот.' },
+  { t:"The Innovator's Dilemma", why:'Книга из прошлой работы, не из вашего вкуса.' }
+];
+
+/* ---------- рекомендации ---------- */
+
+const RECS = [
+  { grp:'author', t:'Три стигматы Палмера Элдрича', a:'Филип К. Дик', k:'dick', g:'scifi', match:96, why:'5 книг Дика на полке, 4 прочитаны со средней 4.75, и VALIS всё ещё в беклоге. Тот же контур: реальность под вопросом.' },
+  { grp:'author', t:'Белая гвардия', a:'Михаил Булгаков', k:'bulgakov', g:'ru-classic', match:94, why:'4 Булгакова, все 4.5+. Единственный крупный роман, которого нет на полке.' },
+  { grp:'author', t:'Нарцисс и Златоуст', a:'Герман Гессе', k:'hesse', g:'existential', match:91, why:'Три Гессе, средняя 4.83. Поздний Гессе — про выбор между духом и жизнью.' },
+  { grp:'gap', t:'Процесс', a:'Франц Кафка', k:'kafka', g:'existential', match:98, why:'В библиотеке нет Кафки — при том что Булгаков, Пелевин и Камю стоят рядом.' },
+  { grp:'gap', t:'Вымыслы', a:'Хорхе Луис Борхес', k:'borges', g:'postmodern', match:95, why:'Ноль Борхеса на 67 книг. Прямой предшественник Дика и Пелевина.' },
+  { grp:'gap', t:'Обделённые', a:'Урсула Ле Гуин', k:'leguin', g:'scifi', match:92, why:'Одна женщина-автор на 67 книг — Айн Рэнд. Ле Гуин — самый близкий вход: утопия, антропология, та же оптика.' },
+  { grp:'formula', t:'Бойня номер пять', a:'Курт Воннегут', k:'vonnegut', g:'postmodern', match:94, why:'Два Воннегута на полке, и главной книги среди них нет. Тот же абсурд плюс война.' },
+  { grp:'formula', t:'Татарская пустыня', a:'Дино Буццати', k:'buzzati', g:'existential', match:90, why:'Кафкианская крепость без Кафки: ожидание, время, недостижимая цель.' },
+  { grp:'formula', t:'Бегуны', a:'Ольга Токарчук', k:'tokarczuk', g:'novel', match:89, why:'Фрагментарная проза о движении — мост между вашей нон-фикшн-фазой и литературой.' }
+];

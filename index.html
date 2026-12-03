@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маргиналии — читательский профиль</title>
+<meta name="description" content="Личная библиотека как система координат: разбор вкуса, аналитика 67 книг, рекомендации и план чтения на 2027 год.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0b0c'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' fill='none' stroke='%23d8f96a' stroke-width='1.5'/%3E%3Ctext x='33' y='45' font-family='Georgia,serif' font-size='36' fill='%23d8f96a' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&family=Unbounded:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- иконки -->
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4v16M19 4v16" stroke="currentColor" stroke-width="1.4"/><path d="M3 19.5h18" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.6 6.8 19.5 8 13.7l-4.4-4 5.9-.7z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<a class="skip" href="#collection">К полке</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Маргиналии, на главную">
+    <span class="brand__mark">М</span>
+    <span class="brand__text"><b>МАРГИНАЛИИ</b><em>ex libris</em></span>
+  </a>
+  <nav class="nav__links" aria-label="Основная навигация">
+    <a href="#profile">Профиль</a>
+    <a href="#analytics">Аналитика</a>
+    <a href="#collection">Коллекция</a>
+    <a href="#recs">Рекомендации</a>
+    <a href="#plan">2027</a>
+  </nav>
+  <button class="btn btn--lime btn--sm" id="navAdd" type="button">
+    <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Книга
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="dot"></span> EX LIBRIS · 2013—2026 · 67 КНИГ</p>
+        <h1 id="heroTitle" class="display">
+          <span class="display__line">Читательский</span>
+          <span class="display__line display__line--em">профиль</span>
+        </h1>
+        <p class="hero__lead">67 книг, 42 автора, тринадцать лет. Разбор вкуса, аналитика полки и план на 2027 — в одном месте. Полка живая: добавляйте книги, ставьте оценки, меняйте статусы.</p>
+        <div class="hero__actions">
+          <a class="btn btn--lime" href="#collection">Смотреть полку <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <button class="btn btn--ghost" type="button" data-open-add>Добавить книгу</button>
+        </div>
+        <dl class="hero__facts">
+          <div><dt>книг</dt><dd data-stat="total">67</dd></div>
+          <div><dt>прочитано</dt><dd data-stat="read">51</dd></div>
+          <div><dt>средний балл</dt><dd data-stat="avg">4.63</dd></div>
+          <div><dt>пятёрок</dt><dd data-stat="fives">16</dd></div>
+        </dl>
+        <ul class="hero__index">
+          <li><a href="#profile"><b>01</b> Профиль</a></li>
+          <li><a href="#analytics"><b>02</b> Аналитика</a></li>
+          <li><a href="#collection"><b>03</b> Коллекция</a></li>
+          <li><a href="#recs"><b>04</b> Рекомендации</a></li>
+          <li><a href="#plan"><b>05</b> 2027</a></li>
+        </ul>
+      </div>
+
+      <div class="hero__art">
+        <figure class="plate">
+          <span class="plate__corner plate__corner--tl"></span>
+          <span class="plate__corner plate__corner--tr"></span>
+          <span class="plate__corner plate__corner--bl"></span>
+          <span class="plate__corner plate__corner--br"></span>
+          <figcaption class="plate__cap">
+            <span>ИЗБРАННОЕ · 5 ЗВЁЗД</span>
+            <span>51 / 67</span>
+          </figcaption>
+          <div class="plate__grid" id="heroCovers"></div>
+          <div class="plate__stamp" aria-hidden="true">
+            <b>4.63</b><span>средний<br>балл</span>
+          </div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>ДОСТОЕВСКИЙ</span><i>✳</i><span>ДИК</span><i>✳</i><span>БУЛГАКОВ</span><i>✳</i><span>ГЕССЕ</span><i>✳</i><span>СТРУГАЦКИЕ</span><i>✳</i><span>ВОННЕГУТ</span><i>✳</i><span>КАМЮ</span><i>✳</i><span>ПЕЛЕВИН</span><i>✳</i><span>ГЕРБЕРТ</span><i>✳</i><span>ЛЕМ</span><i>✳</i><span>НАБОКОВ</span><i>✳</i>
+        <span>ДОСТОЕВСКИЙ</span><i>✳</i><span>ДИК</span><i>✳</i><span>БУЛГАКОВ</span><i>✳</i><span>ГЕССЕ</span><i>✳</i><span>СТРУГАЦКИЕ</span><i>✳</i><span>ВОННЕГУТ</span><i>✳</i><span>КАМЮ</span><i>✳</i><span>ПЕЛЕВИН</span><i>✳</i><span>ГЕРБЕРТ</span><i>✳</i><span>ЛЕМ</span><i>✳</i><span>НАБОКОВ</span><i>✳</i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 PROFILE ============ -->
+  <section class="paper" id="profile" aria-labelledby="profileTitle">
+    <div class="wrap">
+      <div class="sec-head sec-head--onPaper">
+        <span class="sec-num">01</span>
+        <span class="sec-kicker">Профиль</span>
+        <h2 id="profileTitle" class="sec-title">Кто читает</h2>
+      </div>
+
+      <div class="profile">
+        <div class="profile__lead">
+          <p class="profile__label">Архетип</p>
+          <h3 class="profile__archetype">Экзистенциальный<br><em>инженер</em></h3>
+          <p class="profile__thesis">Вы читаете не чтобы отдохнуть, а чтобы проверить конструкцию мира на прочность. Вам нужна метафизическая проблема, упакованная в жанр: детектив, антиутопию, космооперу или корпоративную притчу.</p>
+          <blockquote class="profile__quote">Важен не ответ, а качество вопроса. Поэтому Дик и Достоевский у вас на одной полке.</blockquote>
+          <p class="profile__byline">— формула, собранная из 67 книг и 51 оценки</p>
+        </div>
+
+        <div class="profile__body">
+          <p class="lead-p">За тринадцать лет — 67 книг и 42 автора. Половина полки — русский канон и фантастика, но разрыва между ними нет: Булгаков и Дик задают одни и те же вопросы, просто в разных декорациях. Отсюда 16 пятёрок и средний балл 4.63. Вы не коллекционер разочарований — вы коллекционер попаданий.</p>
+            <p>Вторая особенность — фазовость. До 2016-го полка растёт вокруг смысла и стратегии: Гессе, Кастанеда, «Good to Great», «Blue Ocean». В 2018-м — короткий и точный заход в Набокова. В 2020-м — продуктивность, из которой четыре книги так и не закрылись. В 2026-м — большой занос канона и НФ: 38 книг за три дня, что почти наверняка инвентаризация, а не читательский рекорд.</p>
+          <p>Третья — планка. 4.5 у вас значит «хорошо», а не «средне»: ниже вы опускаетесь трижды за 51 книгу. Средний 4.63 — это не всеядность, а жёсткий фильтр на входе: на полку попадает то, что уже прошло проверку.</p>
+        </div>
+
+        <aside class="profile__side">
+          <div class="vector">
+            <p class="vector__title">Вектор вкуса</p>
+            <div class="vector__row"><span>Сложность</span><i style="--v:92%"><b></b></i><em>92</em></div>
+            <div class="vector__row"><span>Метафизика</span><i style="--v:88%"><b></b></i><em>88</em></div>
+            <div class="vector__row"><span>Абсурд</span><i style="--v:81%"><b></b></i><em>81</em></div>
+            <div class="vector__row"><span>Системность</span><i style="--v:76%"><b></b></i><em>76</em></div>
+            <div class="vector__row"><span>Юмор</span><i style="--v:54%"><b></b></i><em>54</em></div>
+          </div>
+
+          <div class="marginalia">
+            <p class="marginalia__title">На полях</p>
+            <ul>
+              <li><b>1</b> женщина-автор на 67 книг</li>
+              <li><b>0</b> Кафки и Борхеса</li>
+              <li><b>4</b> книги открыты и брошены</li>
+              <li><b>3</b> книги из 51 — ниже 4.5</li>
+            </ul>
+          </div>
+
+          <div class="stamp" aria-hidden="true"><b>4.63</b><span>средний балл<br>51 книги</span></div>
+        </aside>
+      </div>
+
+      <div class="traits">
+            <article class="trait">
+              <span class="trait__num">01</span>
+              <h3>Сложность как норма</h3>
+              <p>6 Достоевских, 5 Диков, 4 Булгакова. Вы возвращаетесь к авторам, которые не объясняют, а ставят в тупик.</p>
+            </article>
+            <article class="trait">
+              <span class="trait__num">02</span>
+              <h3>Система важнее сюжета</h3>
+              <p>«Град обречённый» и «Good to Great» — об одном: как ломаются институции и почему люди внутри них продолжают работать.</p>
+            </article>
+            <article class="trait">
+              <span class="trait__num">03</span>
+              <h3>Щедрая оценка</h3>
+              <p>4.0 у вас значит «слабо», 4.5 — «норма», 5.0 — «попал». Ниже 4.0 вы не поставили ни одной книге.</p>
+            </article>
+            <article class="trait">
+              <span class="trait__num">04</span>
+              <h3>Вкус важнее новинок</h3>
+              <p>Самые свежие книги на полке — 2019 года. Вы не гонитесь за новым: вы добираете то, что резонирует.</p>
+            </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 ANALYTICS ============ -->
+  <section class="analytics" id="analytics" aria-labelledby="anTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <span class="sec-kicker">Аналитика</span>
+        <h2 id="anTitle" class="sec-title">Цифры полки</h2>
+        <p class="sec-sub">Считано по 67 книгам. Даты — это даты добавления на Goodreads, а не прочтения: в ноябре 2026 полка явно переносилась целиком.</p>
+      </div>
+
+      <div class="kpis">
+        <article class="kpi"><span class="kpi__v" data-stat="total">67</span><span class="kpi__l">книг всего</span><i class="kpi__hint">2013—2026</i></article>
+        <article class="kpi"><span class="kpi__v" data-stat="readPct">76%</span><span class="kpi__l">прочитано</span><i class="kpi__hint">51 из 67</i></article>
+        <article class="kpi kpi--lime"><span class="kpi__v" data-stat="avg">4.63</span><span class="kpi__l">средняя оценка</span><i class="kpi__hint">Goodreads: 4.09</i></article>
+        <article class="kpi"><span class="kpi__v" data-stat="fives">16</span><span class="kpi__l">пятёрок</span><i class="kpi__hint">31% прочитанного</i></article>
+        <article class="kpi kpi--ember"><span class="kpi__v" data-stat="limbo">4</span><span class="kpi__l">в лимбе</span><i class="kpi__hint">открыты, не закрыты</i></article>
+      </div>
+
+      <div class="charts">
+        <article class="card card--wide" id="cardRatings">
+          <header class="card__head"><h3>Как вы оцениваете</h3><p>Распределение 51 оценки</p></header>
+          <div class="bars" id="ratingsChart"></div>
+          <p class="card__note">«4.5» — ваш рабочий режим. Пятёрка не редкость, а норма для книги, которая попала.</p>
+        </article>
+
+        <article class="card" id="cardAuthors">
+          <header class="card__head"><h3>Авторы</h3><p>Кто возвращается на полку</p></header>
+          <div class="hlist" id="authorsChart"></div>
+        </article>
+
+        <article class="card" id="cardGenres">
+          <header class="card__head"><h3>Жанры</h3><p>По основной категории</p></header>
+          <div class="donut-wrap">
+            <div class="donut" id="genresChart"></div>
+            <ul class="legend" id="genresLegend"></ul>
+          </div>
+          <p class="card__note">Нон-фикшн — самая большая категория, но это прошлая фаза: 10 из 17 прочитаны к 2020-му, ещё четыре открыты и брошены.</p>
+        </article>
+
+        <article class="card card--wide" id="cardTimeline">
+          <header class="card__head"><h3>Когда книги появились</h3><p>Дата добавления, не дата прочтения</p></header>
+          <div class="timeline" id="timelineChart"></div>
+          <p class="card__note card__note--alert"><b>Ноябрь 2026 — это миграция, а не всплеск чтения.</b> 38 книг добавлены за три дня. Реальный читательский ритм — 2013—2016 и 2020.</p>
+        </article>
+
+        <article class="card card--wide" id="cardTaste">
+          <header class="card__head"><h3>Вы против Goodreads</h3><p>Моя оценка по вертикали, средний балл по горизонтали</p></header>
+          <div class="scatter" id="tasteChart"></div>
+          <p class="card__note">Выше диагонали — книги, которые вы любите сильнее толпы. Самое сильное расхождение: «Солярис» (+1.02).</p>
+        </article>
+
+        <article class="card" id="cardDiff">
+          <header class="card__head"><h3>Расхождения</h3><p>моя оценка минус Goodreads</p></header>
+          <div class="diff" id="diffChart"></div>
+        </article>
+
+        <article class="card card--half" id="cardGeo">
+          <header class="card__head"><h3>География</h3><p>Страна автора</p></header>
+          <div class="hlist hlist--thin" id="geoChart"></div>
+          <p class="card__note">США — 32: почти весь нон-фикшн. Россия — 21: канон и фантастика. Остальная география — восемь стран на 14 книг.</p>
+        </article>
+
+        <article class="card card--half card--limbo">
+          <header class="card__head"><h3>Лимб</h3><p>Открыто и не закрыто</p></header>
+          <ul class="limbo" id="limboList"></ul>
+          <button class="linkbtn" type="button" data-filter="paused">Показать на полке <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </article>
+
+        <article class="card card--full" id="cardThemes">
+          <header class="card__head"><h3>Сквозные темы</h3><p>о чём ваша полка на самом деле</p></header>
+          <div class="themes">
+            <div class="theme">
+              <span class="theme__n">01</span>
+              <h4>Свобода и контроль</h4>
+              <p class="theme__books">«Мы» · «О дивный новый мир» · «Град обречённый»</p>
+              <p class="theme__note">Антиутопия у вас не про политику, а про то, как система переписывает человека.</p>
+            </div>
+            <div class="theme">
+              <span class="theme__n">02</span>
+              <h4>Безумие и рассудок</h4>
+              <p class="theme__books">«Записки из подполья» · «Мастер и Маргарита» · «Собачье сердце» · «Тошнота»</p>
+              <p class="theme__note">Нормальность — самый подозрительный диагноз.</p>
+            </div>
+            <div class="theme">
+              <span class="theme__n">03</span>
+              <h4>Смерть как экзамен</h4>
+              <p class="theme__books">«Смерть Ивана Ильича» · «Братья Карамазовы» · «Степной волк»</p>
+              <p class="theme__note">Финальный вопрос, к которому возвращаются все ваши пятёрки.</p>
+            </div>
+            <div class="theme">
+              <span class="theme__n">04</span>
+              <h4>Восток и практика</h4>
+              <p class="theme__books">«Сиддхартха» · «Демиан» · «Год в дзен-монастыре» · «Учение дона Хуана»</p>
+              <p class="theme__note">Не теория, а опыт: путь важнее доктрины.</p>
+            </div>
+            <div class="theme">
+              <span class="theme__n">05</span>
+              <h4>Реальность под вопросом</h4>
+              <p class="theme__books">«Солярис» · «Убик» · «Помутнение» · «VALIS»</p>
+              <p class="theme__note">Мир не обязан быть тем, чем кажется.</p>
+            </div>
+            <div class="theme">
+              <span class="theme__n">06</span>
+              <h4>Институт и его цена</h4>
+              <p class="theme__books">«Good to Great» · «Град обречённый» · «Пролетая над гнездом кукушки» · «Дюна»</p>
+              <p class="theme__note">Вы читаете организации как персонажей.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 COLLECTION ============ -->
+  <section class="collection" id="collection" aria-labelledby="colTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <span class="sec-kicker">Коллекция</span>
+        <h2 id="colTitle" class="sec-title">Полка</h2>
+        <p class="sec-sub">Три способа смотреть на одно и то же. Клик по книге — карточка, оценка, дата, статус.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="viewswitch" role="tablist" aria-label="Формат отображения">
+          <button type="button" role="tab" data-view="shelf" class="is-on" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-shelf"/></svg><span>Полка</span></button>
+          <button type="button" role="tab" data-view="grid" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>Сетка</span></button>
+          <button type="button" role="tab" data-view="list" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span>Список</span></button>
+        </div>
+
+        <div class="statuses" id="statusFilters" role="group" aria-label="Фильтр по статусу"></div>
+
+        <div class="toolbar__right">
+          <label class="search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="searchInput" placeholder="Автор или название" aria-label="Поиск по полке">
+          </label>
+          <select id="sortSelect" class="select" aria-label="Сортировка">
+            <option value="added">Сначала новые</option>
+            <option value="rating">По оценке</option>
+            <option value="author">По автору</option>
+            <option value="title">По названию</option>
+          </select>
+          <button class="btn btn--outline btn--sm" id="randomBtn" type="button" title="Случайная книга из беклога"><svg class="ico" aria-hidden="true"><use href="#i-dice"/></svg> <span>Случайная</span></button>
+        </div>
+      </div>
+
+      <div class="collection__meta">
+        <p id="collectionCount">67 книг</p>
+        <p class="collection__hint" id="collectionHint">Корешки кликабельны. Наведите, чтобы вытащить книгу.</p>
+      </div>
+
+      <div id="collectionView" class="collection__view" aria-live="polite"></div>
+
+      <div class="collection__foot">
+        <button class="btn btn--lime" type="button" data-open-add><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Добавить книгу</button>
+        <div class="filebtns">
+          <button class="linkbtn" type="button" id="exportBtn">Экспорт JSON</button>
+          <label class="linkbtn">Импорт<input type="file" id="importInput" accept="application/json" hidden></label>
+          <button class="linkbtn linkbtn--danger" type="button" id="resetBtn">Сбросить к исходным</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 RECS ============ -->
+  <section class="recs" id="recs" aria-labelledby="recTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <span class="sec-kicker">Рекомендации</span>
+        <h2 id="recTitle" class="sec-title">Что дальше</h2>
+        <p class="sec-sub">Девять входов: три — в своих авторов, три — в дыры, три — по формуле вкуса. Процент — совпадение с вашим профилем, не рейтинг книги.</p>
+      </div>
+      <div class="recgroups" id="recsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 PLAN ============ -->
+  <section class="plan" id="plan" aria-labelledby="planTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">05</span>
+        <span class="sec-kicker">План</span>
+        <h2 id="planTitle" class="sec-title">2027</h2>
+        <p class="sec-sub">16 книг, по одной в три недели. P1 — ядро вкуса, P2 — расширение, P3 — свободный слот. План не догма: отмечайте прочитанное, и он пересчитается.</p>
+      </div>
+
+      <div class="plan__top">
+        <div class="progress" aria-hidden="true">
+          <div class="progress__bar"><i id="planBar" style="--p:0%"></i></div>
+          <div class="progress__meta"><span id="planCount">0 из 16 прочитано</span><span id="planPct">0%</span></div>
+        </div>
+        <ul class="prio">
+          <li><b class="p p1">P1</b> ядро</li>
+          <li><b class="p p2">P2</b> расширение</li>
+          <li><b class="p p3">P3</b> свободный слот</li>
+        </ul>
+      </div>
+
+      <div class="quarters" id="planGrid"></div>
+
+      <div class="skipbox">
+        <h3>Чего в 2027 не будет</h3>
+        <ul id="skipList"></ul>
+        <p class="skipbox__note">Это не запрет. Это признание: фаза, в которой эти книги были нужны, закончилась.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div class="foot__brand">
+        <span class="brand__mark brand__mark--lg">М</span>
+        <div><b>МАРГИНАЛИИ</b><p>Личная библиотека как система координат.</p></div>
+      </div>
+      <p class="foot__note">Источник: Goodreads, ноябрь 2026. Разбор зафиксирован на этой дате; полка ниже — живая. Обложки сгенерированы типографически — ни одной чужой картинки. Изменения хранятся локально в браузере и никуда не отправляются.</p>
+      <a class="foot__up" href="#top">Наверх <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ MODAL ============ -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal__x" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+
+    <div class="modal__preview">
+      <div id="modalCover" class="modal__cover"></div>
+      <div class="modal__previewmeta">
+        <p id="modalMeta">—</p>
+        <p id="modalGr">—</p>
+      </div>
+    </div>
+
+    <form class="modal__form" id="bookForm" novalidate>
+      <p class="eyebrow" id="modalKicker">Карточка книги</p>
+      <h3 id="modalTitle">Название</h3>
+
+      <div class="field">
+        <label for="fTitle">Название</label>
+        <input id="fTitle" name="title" required maxlength="120" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fAuthor">Автор</label>
+        <input id="fAuthor" name="author" required maxlength="80" autocomplete="off">
+      </div>
+      <div class="field field--row">
+        <div>
+          <label for="fGenre">Жанр</label>
+          <select id="fGenre" name="genre"></select>
+        </div>
+        <div>
+          <label for="fStatus">Статус</label>
+          <select id="fStatus" name="status">
+            <option value="backlog">Беклог</option>
+            <option value="reading">Читаю</option>
+            <option value="read">Прочитал</option>
+            <option value="paused">Отложил</option>
+          </select>
+        </div>
+      </div>
+      <div class="field field--row">
+        <div>
+          <label for="fRating">Оценка</label>
+          <div class="ratinginput" id="fRatingWrap" role="group" aria-label="Оценка от 0 до 5">
+            <button type="button" class="ratinginput__clear" id="clearRating">сброс</button>
+          </div>
+        </div>
+        <div>
+          <label for="fDate">Дата окончания</label>
+          <input id="fDate" name="finish" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fNote">Заметка</label>
+        <textarea id="fNote" name="note" rows="2" maxlength="240" placeholder="Почему эта книга здесь"></textarea>
+      </div>
+
+      <div class="modal__actions">
+        <button class="btn btn--lime" type="submit" id="saveBtn">Сохранить</button>
+        <button class="btn btn--ghost" type="button" data-close>Отмена</button>
+        <button class="linkbtn linkbtn--danger modal__del" type="button" id="deleteBtn">Удалить</button>
+      </div>
+      <p class="modal__err" id="formErr" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
