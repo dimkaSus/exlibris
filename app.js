@@ -11,7 +11,7 @@
   const STORE_VER = 'marginalia.data.v';
   // Женщины-авторы на полке — нужны для счётчика «на полях».
   // Список ведётся вручную: в данных пола автора нет.
-  const WOMEN_AUTHORS = new Set(['rand']);
+  const WOMEN_AUTHORS = new Set(['rand', 'rowling']);
   const STATUS_LABEL = { read: 'Прочитал', reading: 'Читаю', backlog: 'Беклог', paused: 'Отложил' };
   const STATUS_SHORT = { read: 'прочитано', reading: 'читаю', backlog: 'беклог', paused: 'отложено' };
   const GENRE_COLOR = {
@@ -163,6 +163,16 @@
       if (!seed) return b;
       return { ...b, t: seed.t, s: seed.s, my: seed.my, y: seed.y, finish: seed.finish || '', n: seed.n || '' };
     });
+    // новые книги снимка, которых ещё нет в локальной полке
+    const add = new Set();
+    const have = new Set(out.map((b) => b.id));
+    Object.keys(SEED_ADD || {}).forEach((v) => {
+      if (Number(v) > current) SEED_ADD[v].forEach((id) => { if (!have.has(id)) add.add(id); });
+    });
+    add.forEach((id) => {
+      const seed = BOOKS.find((x) => x.id === id);
+      if (seed) out.push({ ...seed, finish: seed.finish || '', order: out.length });
+    });
     try { localStorage.setItem(STORE, JSON.stringify(out)); } catch (e) { /* приватный режим */ }
     saveVersion();
     return out;
@@ -219,6 +229,7 @@
     const ratedCount = rated.length;
     const fives = rated.filter((b) => b.my === 5).length;
     const below45 = rated.filter((b) => b.my < 4.5).length;
+    const below4 = rated.filter((b) => b.my < 4).length;
     const paused = state.books.filter((b) => b.s === 'paused').length;
     const a = avgMine();
 
@@ -235,7 +246,7 @@
     const nfRead = nfBooks.filter((b) => b.s === 'read').length;
     const nfPaused = nfBooks.filter((b) => b.s === 'paused').length;
 
-    const best = rated.map((b) => ({ t: b.t, d: b.my - b.gr })).sort((x, y) => y.d - x.d)[0];
+    const best = rated.filter((b) => b.gr > 0).map((b) => ({ t: b.t, d: b.my - b.gr })).sort((x, y) => y.d - x.d)[0];
     const topDiff = best
       ? `«${best.t}» (${best.d >= 0 ? '+' : ''}${best.d.toFixed(2).replace('.', ',')})`
       : '—';
@@ -261,8 +272,10 @@
     set('authors', authors);
     set('women', women);
     set('below45', below45);
+    set('below4', below4);
     set('years', years);
     set('grAvg', grAvg ? grAvg.toFixed(2) : '—');
+    set('grCount', grVals.length);
     set('fivesPct', ratedCount ? Math.round((fives / ratedCount) * 100) + '%' : '0%');
     set('newestYear', newestYear || '—');
     set('nov2026', nov2026);
@@ -356,7 +369,7 @@
   }
 
   function renderScatter() {
-    const data = read();
+    const data = read().filter((b) => b.gr > 0);
     const W = 640, H = 330, L = 46, B = 36, T = 14, R = 14;
     const x0 = 3.60, x1 = 4.50, y0 = 3.80, y1 = 5.20;
     const sx = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
@@ -406,7 +419,7 @@
   }
 
   function renderDiff() {
-    const rows = read().map((b) => ({ ...b, delta: b.my - b.gr })).sort((a, b) => b.delta - a.delta);
+    const rows = read().filter((b) => b.gr > 0).map((b) => ({ ...b, delta: b.my - b.gr })).sort((a, b) => b.delta - a.delta);
     const top = rows.slice(0, 3), low = rows.slice(-3).reverse();
     const item = (b) => `<li><span class="diff__t">${esc(b.t)}</span><span class="diff__d ${b.delta >= 0 ? 'is-up' : 'is-down'}">${b.delta > 0 ? '+' : ''}${b.delta.toFixed(2).replace('.', ',')}</span></li>`;
     const mean = rows.reduce((s, b) => s + b.delta, 0) / (rows.length || 1);
@@ -555,7 +568,7 @@
         ${items.map((r) => {
           const plan = planByTitle.get(r.t.toLowerCase());
           const why = r.authorMean
-            ? `автор: ${r.authorBooks} кн., средняя ${r.authorMean.toFixed(2).replace('.', ',')}`
+            ? `оценено ${r.authorBooks} кн. автора, средняя ${r.authorMean.toFixed(2).replace('.', ',')}`
             : 'автор на полке не проверен';
           return `<article class="reccard">
             ${coverHTML({ id: 'rec-' + hash(r.t), t: r.t, a: r.a, g: r.g, y: '', my: 0 }, 'cover--sm')}

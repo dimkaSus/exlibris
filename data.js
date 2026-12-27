@@ -1,11 +1,14 @@
 /* ============================================================
    МАРГИНАЛИИ — библиотека
    Данные восстановлены по скриншотам Goodreads (ноябрь 2026).
-   Снимок v3: 67 книг; 53 прочитаны (53 с оценкой), 2 читаются, 8 в беклоге, 4 отложены.
-   v3 (дек. 2026): оценки, статусы, даты прочтения и годы первых изданий сверены
-   с экспортом goodreads_library_export.csv: 22 оценки исправлены, «Слепота» → читаю.
-   Шкала в экспорте четвертная: 3.75 и 4.25 бывают, UI правит шагом 0.5.
-   v2: «Мы» и «Белые ночи» переведены в прочитанные (декабрь 2026).
+   Снимок v4: 108 книг — полный экспорт goodreads_library_export.csv (27.12.2026).
+   77 прочитаны (76 с оценкой), 7 читаются, 20 в беклоге, 4 отложены.
+   v4 (дек. 2026): импортированы 41 книга из экспорта; gr для них взят из
+   Goodreads (auto_complete, 27.12.2026). В экспорте «Атлант. Том 3» читается с оценкой 5.0.
+   v3: оценки, статусы, даты прочтения и годы первых изданий сверены с экспортом
+   (22 оценки исправлены, «Слепота» → читаю). Шкала четвертная: бывают 3.75 и 4.25,
+   форма правит шагом 0.5.
+   v2: «Мы» и «Белые ночи» переведены в прочитанные.
    Поля:
      g      — жанры (первый — основной, задаёт палитру обложки)
      my     — моя оценка (0 = не оценено)
@@ -95,6 +98,48 @@ const BOOKS = [
   { id:'don-juan', t:'The Teachings of Don Juan', a:'Карлос Кастанеда', k:'castaneda', g:['nonfiction'], c:'США', y:1968, gr:3.93, my:4.0, s:'read', d:'2013-09-12', n:'' },
   { id:'atlas-2', t:'Атлант расправил плечи. Том 2', a:'Айн Рэнд', k:'rand', g:['novel','existential'], c:'США', y:1957, gr:4.37, my:4.0, s:'read', d:'2013-08-25', n:'' },
   { id:'atlas-1', t:'Атлант расправил плечи. Том 1', a:'Айн Рэнд', k:'rand', g:['novel','existential'], c:'США', y:1957, gr:4.24, my:4.0, s:'read', d:'2013-08-25', n:'' }
+,
+  { id:'glass-bead-game', t:'Игра в бисер', a:'Герман Гессе', k:'hesse', g:['existential','novel'], c:'Германия', y:1943, gr:4.11, my:0, s:'reading', d:'2014-08-20', n:'' },
+  { id:'death-in-venice', t:'Смерть в Венеции', a:'Томас Манн', k:'mann', g:['novel','existential'], c:'Германия', y:1911, gr:3.67, my:0, s:'backlog', d:'2026-12-25', n:'' },
+  { id:'pishi-sokrashchay', t:'Пиши, сокращай', a:'Максим Ильяхов', k:'ilyahov', g:['nonfiction'], c:'Россия', y:2016, gr:4.32, my:4.0, s:'read', d:'2018-06-01', finish:'2020-01-26', n:'' },
+  { id:'atlas-3', t:'Атлант расправил плечи. Том 3', a:'Айн Рэнд', k:'rand', g:['novel','existential'], c:'США', y:1957, gr:4.19, my:5.0, s:'reading', d:'2013-08-25', n:'' },
+  { id:'life-3', t:'Life 3.0', a:'Макс Тегмарк', k:'tegmark', g:['nonfiction'], c:'Швеция', y:2017, gr:3.99, my:0, s:'reading', d:'2018-05-31', n:'' },
+  { id:'jedai-techniques', t:'Джедайские техники', a:'Максим Дорофеев', k:'dorofeev', g:['nonfiction'], c:'Россия', y:2017, gr:4.38, my:0, s:'read', d:'2018-10-26', finish:'2020-01-26', n:'' },
+  { id:'flow-psychology', t:'Поток: психология оптимального переживания', a:'Михай Чиксентмихайи', k:'csikszentmihalyi', g:['nonfiction'], c:'Венгрия', y:1990, gr:4.10, my:4.0, s:'read', d:'2018-05-28', finish:'2018-11-07', n:'' },
+  { id:'richest-man-babylon', t:'Самый богатый человек в Вавилоне', a:'Джордж Клейсон', k:'clason', g:['nonfiction'], c:'США', y:1926, gr:4.22, my:4.0, s:'read', d:'2018-08-21', finish:'2018-10-26', n:'' },
+  { id:'hard-thing', t:'The Hard Thing About Hard Things', a:'Бен Хоровиц', k:'horowitz', g:['nonfiction'], c:'США', y:2014, gr:4.19, my:0, s:'backlog', d:'2018-06-03', n:'' },
+  { id:'emotional-intelligence', t:'Эмоциональный интеллект', a:'Дэниел Гоулман', k:'goleman', g:['nonfiction'], c:'США', y:1995, gr:4.06, my:0, s:'backlog', d:'2018-06-01', n:'' },
+  { id:'the-deadline', t:'The Deadline', a:'Том ДеМарко', k:'demarco', g:['nonfiction'], c:'США', y:1997, gr:4.15, my:0, s:'backlog', d:'2018-06-01', n:'' },
+  { id:'influence', t:'Психология влияния', a:'Роберт Чалдини', k:'cialdini', g:['nonfiction'], c:'США', y:1984, gr:4.21, my:0, s:'backlog', d:'2018-06-01', n:'' },
+  { id:'intercom-marketing', t:'Intercom on Marketing', a:'Дес Трейнор', k:'traynor', g:['nonfiction'], c:'Ирландия', y:2018, gr:4.12, my:0, s:'reading', d:'2018-06-01', n:'' },
+  { id:'mom-test', t:'The Mom Test', a:'Роб Фитцпатрик', k:'fitzpatrick', g:['nonfiction'], c:'Великобритания', y:2013, gr:4.35, my:4.0, s:'read', d:'2018-05-29', n:'' },
+  { id:'dont-make-me-think', t:"Don't Make Me Think", a:'Стив Круг', k:'krug', g:['nonfiction'], c:'США', y:2000, gr:4.24, my:0, s:'backlog', d:'2018-05-29', n:'' },
+  { id:'wine-folly', t:'Wine Folly', a:'Джастин Хаммак', k:'hammack', g:['nonfiction'], c:'США', y:2015, gr:4.34, my:5.0, s:'read', d:'2018-05-28', n:'' },
+  { id:'sprint', t:'Sprint', a:'Джейк Кнапп', k:'knapp', g:['nonfiction'], c:'США', y:2016, gr:4.18, my:0, s:'backlog', d:'2018-05-28', n:'' },
+  { id:'hooked', t:'Hooked', a:'Нир Эяль', k:'eyal', g:['nonfiction'], c:'США', y:2013, gr:4.12, my:5.0, s:'read', d:'2018-05-28', n:'' },
+  { id:'a-confession', t:'Исповедь', a:'Лев Толстой', k:'tolstoy', g:['ru-classic','nonfiction'], c:'Россия', y:1880, gr:4.10, my:0, s:'backlog', d:'2016-09-04', n:'' },
+  { id:'resurrection', t:'Воскресение', a:'Лев Толстой', k:'tolstoy', g:['ru-classic'], c:'Россия', y:1899, gr:4.17, my:0, s:'backlog', d:'2016-09-04', n:'' },
+  { id:'critical-chain', t:'Критическая цепь', a:'Элияху Голдратт', k:'goldratt', g:['nonfiction'], c:'Израиль', y:1997, gr:4.02, my:0, s:'reading', d:'2015-07-22', n:'' },
+  { id:'junky', t:'Junky', a:'Уильям Берроуз', k:'burroughs', g:['novel'], c:'США', y:1953, gr:3.84, my:0, s:'backlog', d:'2015-04-22', n:'' },
+  { id:'naked-lunch', t:'Голый завтрак', a:'Уильям Берроуз', k:'burroughs', g:['novel','postmodern'], c:'США', y:1959, gr:3.46, my:0, s:'backlog', d:'2015-04-22', n:'' },
+  { id:'dharma-bums', t:'Бродяги дхармы', a:'Джек Керуак', k:'kerouac', g:['novel'], c:'США', y:1958, gr:3.93, my:4.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'old-man-sea', t:'Старик и море', a:'Эрнест Хемингуэй', k:'hemingway', g:['novel'], c:'США', y:1952, gr:3.82, my:5.0, s:'read', d:'2013-05-07', finish:'2014-08-12', n:'' },
+  { id:'hp-half-blood', t:'Гарри Поттер и Принц-полукровка', a:'Джоан Роулинг', k:'rowling', g:['novel'], c:'Великобритания', y:2005, gr:4.58, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'zarathustra', t:'Так говорил Заратустра', a:'Фридрих Ницше', k:'nietzsche', g:['existential'], c:'Германия', y:1883, gr:4.07, my:0, s:'backlog', d:'2014-03-29', n:'' },
+  { id:'rework', t:'Rework. Бизнес без предрассудков', a:'Джейсон Фрайд', k:'fried', g:['nonfiction'], c:'США', y:2010, gr:3.98, my:4.0, s:'read', d:'2013-08-25', n:'' },
+  { id:'generation-p', t:'Generation «П»', a:'Виктор Пелевин', k:'pelevin', g:['postmodern'], c:'Россия', y:1999, gr:3.87, my:4.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'anatomist', t:'Анатом', a:'Федерико Андахази', k:'andahazi', g:['novel','postmodern'], c:'Аргентина', y:1997, gr:3.64, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'hundred-years', t:'Сто лет одиночества', a:'Габриэль Гарсиа Маркес', k:'marquez', g:['novel','postmodern'], c:'Колумбия', y:1967, gr:4.12, my:4.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'hp-goblet', t:'Гарри Поттер и Кубок огня', a:'Джоан Роулинг', k:'rowling', g:['novel'], c:'Великобритания', y:2000, gr:4.56, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'crime-punishment', t:'Преступление и наказание', a:'Фёдор Достоевский', k:'dostoevsky', g:['ru-classic'], c:'Россия', y:1866, gr:4.29, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'huckleberry-finn', t:'Приключения Гекльберри Финна', a:'Марк Твен', k:'twain', g:['novel'], c:'США', y:1885, gr:4.10, my:4.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'hp-stone', t:'Гарри Поттер и философский камень', a:'Джоан Роулинг', k:'rowling', g:['novel'], c:'Великобритания', y:1997, gr:4.47, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'nineteen-eighty-four', t:'1984', a:'Джордж Оруэлл', k:'orwell', g:['dystopia','scifi'], c:'Великобритания', y:1949, gr:4.21, my:4.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'three-comrades', t:'Три товарища', a:'Эрих Мария Ремарк', k:'remarque', g:['novel'], c:'Германия', y:1936, gr:4.48, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'on-the-road', t:'На дороге', a:'Джек Керуак', k:'kerouac', g:['novel'], c:'США', y:1957, gr:3.61, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'ham-on-rye', t:'Хлеб с ветчиной', a:'Чарльз Буковски', k:'bukowski', g:['novel'], c:'США', y:1982, gr:4.13, my:5.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'pulp', t:'Макулатура', a:'Чарльз Буковски', k:'bukowski', g:['novel','postmodern'], c:'США', y:1994, gr:3.67, my:4.0, s:'read', d:'2013-05-07', n:'' },
+  { id:'great-gatsby', t:'Великий Гэтсби', a:'Фрэнсис Скотт Фицджеральд', k:'fitzgerald', g:['novel'], c:'США', y:1925, gr:3.92, my:5.0, s:'read', d:'2013-05-07', n:'' }
 ];
 
 /* ---------- 2027 ---------- */
@@ -109,16 +154,16 @@ const PLAN_2027 = [
   { q:1, p:3, t:'Белая гвардия', a:'Михаил Булгаков', k:'bulgakov', g:'ru-classic', why:'Пятый Булгаков: единственный крупный роман, которого нет.' },
   { q:2, p:1, t:'Тошнота', a:'Жан-Поль Сартр', k:'sartre', g:'existential', from:'reading', why:'Дочитать открытое с ноября. Роман, с которого начинается экзистенциализм.' },
   { q:2, p:1, t:'Падение', a:'Альбер Камю', k:'camus', g:'existential', from:'backlog', why:'Второй Камю — короткий и злой.' },
-  { q:2, p:2, t:'Обделённые', a:'Урсула Ле Гуин', k:'leguin', g:'scifi', why:'Вторая женщина-автор за 13 лет. Утопия и антропология.' },
+  { q:2, p:2, t:'Обделённые', a:'Урсула Ле Гуин', k:'leguin', g:'scifi', why:'Третья женщина-автор на полке. Утопия и антропология.' },
   { q:2, p:3, t:'Парфюмер', a:'Патрик Зюскинд', k:'suskind', g:'thriller', from:'backlog', why:'Беклог с 2026-го. Один из двух триллеров на полке.' },
   { q:3, p:1, t:'Вымыслы', a:'Хорхе Луис Борхес', k:'borges', g:'postmodern', why:'Дыра №1 после Кафки: прямой предшественник Дика и Пелевина.' },
-  { q:3, p:1, t:'Бегуны', a:'Ольга Токарчук', k:'tokarczuk', g:'novel', why:'Третья женщина-автор. Фрагмент как форма — мост к вашей нон-фикшн-фазе.' },
+  { q:3, p:1, t:'Бегуны', a:'Ольга Токарчук', k:'tokarczuk', g:'novel', why:'Четвёртая женщина-автор. Фрагмент как форма — мост к вашей нон-фикшн-фазе.' },
   { q:3, p:2, t:'Улитка на склоне', a:'Братья Стругацкие', k:'strugatsky', g:'scifi', why:'Самый странный их текст. Закрывает контур Стругацких.' },
   { q:3, p:3, t:'Слепота', a:'Жозе Сарамаго', k:'saramago', g:'dystopia', from:'reading', why:'Открыта в ноябре 2026. Антиутопия без фантастики.' },
-  { q:4, p:1, t:'Подросток', a:'Фёдор Достоевский', k:'dostoevsky', g:'ru-classic', why:'Шесть Достоевских на полке прочитаны. Из больших романов остался «Подросток».' },
+  { q:4, p:1, t:'Подросток', a:'Фёдор Достоевский', k:'dostoevsky', g:'ru-classic', why:'Семь Достоевских прочитаны. Из больших романов остался «Подросток».' },
   { q:4, p:1, t:'Омон Ра', a:'Виктор Пелевин', k:'pelevin', g:'postmodern', why:'Ранний Пелевин — до «Generation П». Космос как советская метафора.' },
-  { q:4, p:2, t:'Нарцисс и Златоуст', a:'Герман Гессе', k:'hesse', g:'existential', why:'Четвёртый Гессе: три книги, средняя 4,67.' },
-  { q:4, p:3, t:'Думать системами', a:'Донелла Медоуз', k:'meadows', g:'nonfiction', why:'Единственный нон-фикшн, который стоит вернуть: системы, петли, рычаги.' }
+  { q:4, p:2, t:'Нарцисс и Златоуст', a:'Герман Гессе', k:'hesse', g:'existential', why:'Пятый Гессе: три с оценкой, средняя 4,67, и «Игра в бисер» читается.' },
+  { q:4, p:3, t:'Думать системами', a:'Донелла Медоуз', k:'meadows', g:'nonfiction', why:'Нон-фикшн-полка закрыта в 2020-м. Медоуз — то, что стоит вернуть: системы, петли, рычаги.' }
 ];
 
 const SKIP_2027 = [
@@ -143,31 +188,36 @@ const REC_CANDIDATES = [
   { grp:'author', t:'Белая гвардия', a:'Михаил Булгаков', k:'bulgakov', g:['ru-classic','novel'], c:'Россия',
     why:'Четыре Булгакова, средняя 4,13. Единственный крупный роман, которого нет на полке.' },
   { grp:'author', t:'Нарцисс и Златоуст', a:'Герман Гессе', k:'hesse', g:['existential','novel'], c:'Германия',
-    why:'Три Гессе, средняя 4,67. Поздний Гессе — про выбор между духом и жизнью.' },
+    why:'Три Гессе с оценкой, средняя 4,67, и «Игра в бисер» читается. «Нарцисс» — про выбор между духом и жизнью.' },
   { grp:'author', t:'Бойня номер пять', a:'Курт Воннегут', k:'vonnegut', g:['postmodern','scifi'], c:'США',
     why:'Два Воннегута на полке, и главной книги среди них нет. Тот же абсурд плюс война.' },
   { grp:'gap', t:'Процесс', a:'Франц Кафка', k:'kafka', g:['existential','novel'], c:'Чехия',
     why:'В библиотеке нет Кафки — при том что Булгаков, Пелевин и Камю стоят рядом.' },
   { grp:'gap', t:'Вымыслы', a:'Хорхе Луис Борхес', k:'borges', g:['postmodern'], c:'Аргентина',
-    why:'Ноль Борхеса на 67 книг. Прямой предшественник Дика и Пелевина, и новая страна на полке.' },
+    why:'Ноль Борхеса на 108 книг. Прямой предшественник Дика и Пелевина, и новая страна на полке.' },
   { grp:'gap', t:'Обделённые', a:'Урсула Ле Гуин', k:'leguin', g:['scifi'], c:'США', f:true,
-    why:'Одна женщина-автор на 67 книг — Айн Рэнд. Ле Гуин — самый близкий вход: утопия, антропология, та же оптика.' },
+    why:'Две женщины-автора на 108 книг — Рэнд и Роулинг. Ле Гуин — самый близкий вход: утопия, антропология, та же оптика.' },
   { grp:'gap', t:'Педро Парамо', a:'Хуан Рульфо', k:'rulfo', g:['novel','postmodern'], c:'Мексика',
-    why:'Латинской Америки на полке нет. Мексиканский первоисточник магического реализма, 150 страниц.' },
+    why:'Латинская Америка на полке — Маркес и Андахази. Мексиканский первоисточник магического реализма, 150 страниц.' },
   { grp:'gap', t:'Думать системами', a:'Донелла Медоуз', k:'meadows', g:['nonfiction'], c:'США', f:true,
-    why:'Нон-фикшн-пятёрки у вас есть, а в рекомендациях его не было. Петли, запасы, рычаги — учебник для вашего мышления.' },
+    why:'Треть полки — нон-фикшн, а в рекомендациях его не было. Петли, запасы, рычаги — учебник для вашего мышления.' },
   { grp:'formula', t:'Татарская пустыня', a:'Дино Буццати', k:'buzzati', g:['existential','novel'], c:'Италия',
     why:'Кафкианская крепость без Кафки: ожидание, время, недостижимая цель. Новая страна на полке.' },
   { grp:'formula', t:'Бегуны', a:'Ольга Токарчук', k:'tokarczuk', g:['novel','existential'], c:'Польша', f:true,
     why:'Фрагментарная проза о движении — мост между вашей нон-фикшн-фазой и литературой.' },
   { grp:'formula', t:'Уловка-22', a:'Джозеф Хеллер', k:'heller', g:['postmodern','novel'], c:'США',
-    why:'Абсурд-бюрократия — то же, что у Воннегута и Кена Кизи. Второй раз в рекомендациях не появится случайно.' }
+    why:'Абсурд-бюрократия — тот же контур, что у Воннегута и Кена Кизи.' }
 ];
 
 /* Версия снимка и правки к уже сохранённой в браузере полке.
    При загрузке поля s, my, finish, n у перечисленных книг берутся из данных. */
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 const SEED_UPDATES = {
   2: ['we', 'white-nights'],
-  3: ['mother-night', 'white-nights', 'blindness', 'golovlyov', 'empire-v', 'buddha-finger', 'fight-club', 'cats-cradle', 'morphine', 'country-doctor', 'master-margarita', 'heart-of-a-dog', 'we', 'flow-my-tears', 'stranger', 'doomed-city', 'demons', 'brothers-k', 'red-dragon', 'on-madness', 'last-lecture', 'outliers', 'black-swan', 'japan-zen', 'demian', 'siddhartha', 'don-juan', 'atlas-2', 'atlas-1']
+  3: ['mother-night', 'white-nights', 'blindness', 'golovlyov', 'empire-v', 'buddha-finger', 'fight-club', 'cats-cradle', 'morphine', 'country-doctor', 'master-margarita', 'heart-of-a-dog', 'we', 'flow-my-tears', 'stranger', 'doomed-city', 'demons', 'brothers-k', 'red-dragon', 'on-madness', 'last-lecture', 'outliers', 'black-swan', 'japan-zen', 'demian', 'siddhartha', 'don-juan', 'atlas-2', 'atlas-1'],
+  4: []
+};
+/* Книги, которых нет в сохранённой полке: добавляются при обновлении до этой версии. */
+const SEED_ADD = {
+  4: ['glass-bead-game', 'death-in-venice', 'pishi-sokrashchay', 'atlas-3', 'life-3', 'jedai-techniques', 'flow-psychology', 'richest-man-babylon', 'hard-thing', 'emotional-intelligence', 'the-deadline', 'influence', 'intercom-marketing', 'mom-test', 'dont-make-me-think', 'wine-folly', 'sprint', 'hooked', 'a-confession', 'resurrection', 'critical-chain', 'junky', 'naked-lunch', 'dharma-bums', 'old-man-sea', 'hp-half-blood', 'zarathustra', 'rework', 'generation-p', 'anatomist', 'hundred-years', 'hp-goblet', 'crime-punishment', 'huckleberry-finn', 'hp-stone', 'nineteen-eighty-four', 'three-comrades', 'on-the-road', 'ham-on-rye', 'pulp', 'great-gatsby']
 };
