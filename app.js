@@ -560,6 +560,10 @@
     const ranked = model.rank(profile, REC_CANDIDATES, state.dismissed);
     const planByTitle = new Map(PLAN_2027.map((p) => [p.t.toLowerCase(), p]));
 
+    if (!ranked.length) {
+      $('#recsGrid').innerHTML = `<div class="empty"><div><h3>Кандидаты кончились</h3><p>Все ${REC_CANDIDATES.length} скрыты кнопкой «не интересно» или уже стоят на полке. <button class="linkbtn" type="button" data-reset-dismiss>вернуть скрытые</button></p></div></div>`;
+      return;
+    }
     $('#recsGrid').innerHTML = groups.map((g) => {
       const items = ranked.filter((r) => r.grp === g.key);
       if (!items.length) return '';
@@ -820,6 +824,11 @@
 
     // рекомендации → беклог / не интересно
     $('#recsGrid').addEventListener('click', (e) => {
+      if (e.target.closest('[data-reset-dismiss]')) {
+        state.dismissed.clear();
+        saveDismissed(); renderRecs(); observeReveal(); toast('Скрытые рекомендации вернулись');
+        return;
+      }
       const dis = e.target.closest('[data-dismiss]');
       if (dis) {
         state.dismissed.add(dis.dataset.dismiss);
