@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Маргиналии — читательский профиль</title>
-<meta name="description" content="Личная библиотека как система координат: разбор вкуса, аналитика 67 книг, рекомендации и план чтения на 2027 год.">
+<meta name="description" content="Личная библиотека как система координат: разбор вкуса, аналитика полки, рекомендации и план чтения на 2027 год.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0b0c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0b0c'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' fill='none' stroke='%23d8f96a' stroke-width='1.5'/%3E%3Ctext x='33' y='45' font-family='Georgia,serif' font-size='36' fill='%23d8f96a' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
@@ -57,12 +57,12 @@
   <section class="hero" aria-labelledby="heroTitle">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <p class="eyebrow"><span class="dot"></span> EX LIBRIS · 2013—2026 · 67 КНИГ</p>
+        <p class="eyebrow"><span class="dot"></span> EX LIBRIS · <span data-stat="years">2013—2026</span> · <span data-stat="total">67</span> КНИГ</p>
         <h1 id="heroTitle" class="display">
           <span class="display__line">Читательский</span>
           <span class="display__line display__line--em">профиль</span>
         </h1>
-        <p class="hero__lead">67 книг, 42 автора, тринадцать лет. Разбор вкуса, аналитика полки и план на 2027 — в одном месте. Полка живая: добавляйте книги, ставьте оценки, меняйте статусы.</p>
+        <p class="hero__lead"><span data-stat="total">67</span> книг, <span data-stat="authors">42</span> автора, тринадцать лет. Разбор вкуса, аналитика полки и план на 2027 — в одном месте. Полка живая: добавляйте книги, ставьте оценки, меняйте статусы.</p>
         <div class="hero__actions">
           <a class="btn btn--lime" href="#collection">Смотреть полку <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <button class="btn btn--ghost" type="button" data-open-add>Добавить книгу</button>
@@ -90,11 +90,11 @@
           <span class="plate__corner plate__corner--br"></span>
           <figcaption class="plate__cap">
             <span>ИЗБРАННОЕ · 5 ЗВЁЗД</span>
-            <span>51 / 67</span>
+            <span><span data-stat="read">53</span> прочитано / <span data-stat="total">67</span></span>
           </figcaption>
           <div class="plate__grid" id="heroCovers"></div>
           <div class="plate__stamp" aria-hidden="true">
-            <b>4.63</b><span>средний<br>балл</span>
+            <b data-stat="avg">4.63</b><span>средний<br>балл</span>
           </div>
         </figure>
       </div>
@@ -123,13 +123,13 @@
           <h3 class="profile__archetype">Экзистенциальный<br><em>инженер</em></h3>
           <p class="profile__thesis">Вы читаете не чтобы отдохнуть, а чтобы проверить конструкцию мира на прочность. Вам нужна метафизическая проблема, упакованная в жанр: детектив, антиутопию, космооперу или корпоративную притчу.</p>
           <blockquote class="profile__quote">Важен не ответ, а качество вопроса. Поэтому Дик и Достоевский у вас на одной полке.</blockquote>
-          <p class="profile__byline">— формула, собранная из 67 книг и 51 оценки</p>
+          <p class="profile__byline">— формула, собранная из <span data-stat="total">67</span> книг и <span data-stat="ratedCount">51</span> оценки</p>
         </div>
 
         <div class="profile__body">
-          <p class="lead-p">За тринадцать лет — 67 книг и 42 автора. Половина полки — русский канон и фантастика, но разрыва между ними нет: Булгаков и Дик задают одни и те же вопросы, просто в разных декорациях. Отсюда 16 пятёрок и средний балл 4.63. Вы не коллекционер разочарований — вы коллекционер попаданий.</p>
-            <p>Вторая особенность — фазовость. До 2016-го полка растёт вокруг смысла и стратегии: Гессе, Кастанеда, «Good to Great», «Blue Ocean». В 2018-м — короткий и точный заход в Набокова. В 2020-м — продуктивность, из которой четыре книги так и не закрылись. В 2026-м — большой занос канона и НФ: 38 книг за три дня, что почти наверняка инвентаризация, а не читательский рекорд.</p>
-          <p>Третья — планка. 4.5 у вас значит «хорошо», а не «средне»: ниже вы опускаетесь трижды за 51 книгу. Средний 4.63 — это не всеядность, а жёсткий фильтр на входе: на полку попадает то, что уже прошло проверку.</p>
+          <p class="lead-p">За тринадцать лет — <span data-stat="total">67</span> книг и <span data-stat="authors">42</span> автора. Половина полки — русский канон и фантастика, но разрыва между ними нет: Булгаков и Дик задают одни и те же вопросы, просто в разных декорациях. Отсюда <span data-stat="fives">16</span> пятёрок и средний балл <span data-stat="avg">4.63</span>. Вы не коллекционер разочарований — вы коллекционер попаданий.</p>
+            <p>Вторая особенность — фазовость. До 2016-го полка растёт вокруг смысла и стратегии: Гессе, Кастанеда, «Good to Great», «Blue Ocean». В 2018-м — короткий и точный заход в Набокова. В 2020-м — продуктивность, из которой четыре книги так и не закрылись. В 2026-м — большой занос канона и НФ: <span data-stat="nov2026">38</span> книг за три дня, что почти наверняка инвентаризация, а не читательский рекорд.</p>
+          <p>Третья — планка. 4.5 у вас значит «хорошо», а не «средне»: ниже вы опускаетесь только <span data-stat="below45">3</span> раза из <span data-stat="ratedCount">51</span>. Средний <span data-stat="avg">4.63</span> — это не всеядность, а жёсткий фильтр на входе: на полку попадает то, что уже прошло проверку.</p>
         </div>
 
         <aside class="profile__side">
@@ -145,14 +145,14 @@
           <div class="marginalia">
             <p class="marginalia__title">На полях</p>
             <ul>
-              <li><b>1</b> женщина-автор на 67 книг</li>
+              <li><b data-stat="women">1</b> женщина-автор на <span data-stat="total">67</span> книг</li>
               <li><b>0</b> Кафки и Борхеса</li>
-              <li><b>4</b> книги открыты и брошены</li>
-              <li><b>3</b> книги из 51 — ниже 4.5</li>
+              <li><b data-stat="limbo">4</b> книги открыты и брошены</li>
+              <li><b data-stat="below45">3</b> книги из <span data-stat="ratedCount">51</span> — ниже 4.5</li>
             </ul>
           </div>
 
-          <div class="stamp" aria-hidden="true"><b>4.63</b><span>средний балл<br>51 книги</span></div>
+          <div class="stamp" aria-hidden="true"><b data-stat="avg">4.63</b><span>средний балл<br><span data-stat="ratedCount">51</span> книги</span></div>
         </aside>
       </div>
 
@@ -160,7 +160,7 @@
             <article class="trait">
               <span class="trait__num">01</span>
               <h3>Сложность как норма</h3>
-              <p>6 Достоевских, 5 Диков, 4 Булгакова. Вы возвращаетесь к авторам, которые не объясняют, а ставят в тупик.</p>
+              <p><span data-author="dostoevsky">6</span> Достоевских, <span data-author="dick">5</span> Диков, <span data-author="bulgakov">4</span> Булгакова. Вы возвращаетесь к авторам, которые не объясняют, а ставят в тупик.</p>
             </article>
             <article class="trait">
               <span class="trait__num">02</span>
@@ -175,7 +175,7 @@
             <article class="trait">
               <span class="trait__num">04</span>
               <h3>Вкус важнее новинок</h3>
-              <p>Самые свежие книги на полке — 2019 года. Вы не гонитесь за новым: вы добираете то, что резонирует.</p>
+              <p>Самые свежие книги на полке — <span data-stat="newestYear">2019</span> года. Вы не гонитесь за новым: вы добираете то, что резонирует.</p>
             </article>
       </div>
     </div>
@@ -188,20 +188,20 @@
         <span class="sec-num">02</span>
         <span class="sec-kicker">Аналитика</span>
         <h2 id="anTitle" class="sec-title">Цифры полки</h2>
-        <p class="sec-sub">Считано по 67 книгам. Даты — это даты добавления на Goodreads, а не прочтения: в ноябре 2026 полка явно переносилась целиком.</p>
+        <p class="sec-sub">Считано по <span data-stat="total">67</span> книгам. Даты — это даты добавления на Goodreads, а не прочтения: в ноябре 2026 полка явно переносилась целиком.</p>
       </div>
 
       <div class="kpis">
-        <article class="kpi"><span class="kpi__v" data-stat="total">67</span><span class="kpi__l">книг всего</span><i class="kpi__hint">2013—2026</i></article>
-        <article class="kpi"><span class="kpi__v" data-stat="readPct">76%</span><span class="kpi__l">прочитано</span><i class="kpi__hint">51 из 67</i></article>
-        <article class="kpi kpi--lime"><span class="kpi__v" data-stat="avg">4.63</span><span class="kpi__l">средняя оценка</span><i class="kpi__hint">Goodreads: 4.09</i></article>
-        <article class="kpi"><span class="kpi__v" data-stat="fives">16</span><span class="kpi__l">пятёрок</span><i class="kpi__hint">31% прочитанного</i></article>
+        <article class="kpi"><span class="kpi__v" data-stat="total">67</span><span class="kpi__l">книг всего</span><i class="kpi__hint" data-stat="years">2013—2026</i></article>
+        <article class="kpi"><span class="kpi__v" data-stat="readPct">79%</span><span class="kpi__l">прочитано</span><i class="kpi__hint"><span data-stat="read">53</span> из <span data-stat="total">67</span></i></article>
+        <article class="kpi kpi--lime"><span class="kpi__v" data-stat="avg">4.63</span><span class="kpi__l">средняя оценка</span><i class="kpi__hint">Goodreads: <span data-stat="grAvg">4.10</span></i></article>
+        <article class="kpi"><span class="kpi__v" data-stat="fives">16</span><span class="kpi__l">пятёрок</span><i class="kpi__hint"><span data-stat="fivesPct">31%</span> прочитанного</i></article>
         <article class="kpi kpi--ember"><span class="kpi__v" data-stat="limbo">4</span><span class="kpi__l">в лимбе</span><i class="kpi__hint">открыты, не закрыты</i></article>
       </div>
 
       <div class="charts">
         <article class="card card--wide" id="cardRatings">
-          <header class="card__head"><h3>Как вы оцениваете</h3><p>Распределение 51 оценки</p></header>
+          <header class="card__head"><h3>Как вы оцениваете</h3><p>Распределение <span data-stat="ratedCount">51</span> оценки</p></header>
           <div class="bars" id="ratingsChart"></div>
           <p class="card__note">«4.5» — ваш рабочий режим. Пятёрка не редкость, а норма для книги, которая попала.</p>
         </article>
@@ -217,19 +217,19 @@
             <div class="donut" id="genresChart"></div>
             <ul class="legend" id="genresLegend"></ul>
           </div>
-          <p class="card__note">Нон-фикшн — самая большая категория, но это прошлая фаза: 10 из 17 прочитаны к 2020-му, ещё четыре открыты и брошены.</p>
+          <p class="card__note">Нон-фикшн — самая большая категория, но это прошлая фаза: <span data-stat="nfRead">10</span> из <span data-stat="nfTotal">17</span> прочитаны к 2020-му, ещё <span data-stat="nfPaused">4</span> открыты и брошены.</p>
         </article>
 
         <article class="card card--wide" id="cardTimeline">
           <header class="card__head"><h3>Когда книги появились</h3><p>Дата добавления, не дата прочтения</p></header>
           <div class="timeline" id="timelineChart"></div>
-          <p class="card__note card__note--alert"><b>Ноябрь 2026 — это миграция, а не всплеск чтения.</b> 38 книг добавлены за три дня. Реальный читательский ритм — 2013—2016 и 2020.</p>
+          <p class="card__note card__note--alert"><b>Ноябрь 2026 — это миграция, а не всплеск чтения.</b> <span data-stat="nov2026">38</span> книг добавлены за три дня. Реальный читательский ритм — 2013—2016 и 2020.</p>
         </article>
 
         <article class="card card--wide" id="cardTaste">
           <header class="card__head"><h3>Вы против Goodreads</h3><p>Моя оценка по вертикали, средний балл по горизонтали</p></header>
           <div class="scatter" id="tasteChart"></div>
-          <p class="card__note">Выше диагонали — книги, которые вы любите сильнее толпы. Самое сильное расхождение: «Солярис» (+1.02).</p>
+          <p class="card__note">Выше диагонали — книги, которые вы любите сильнее толпы. Самое сильное расхождение: <span data-stat="topDiff">«Солярис» (+1.02)</span>.</p>
         </article>
 
         <article class="card" id="cardDiff">
@@ -240,7 +240,7 @@
         <article class="card card--half" id="cardGeo">
           <header class="card__head"><h3>География</h3><p>Страна автора</p></header>
           <div class="hlist hlist--thin" id="geoChart"></div>
-          <p class="card__note">США — 32: почти весь нон-фикшн. Россия — 21: канон и фантастика. Остальная география — восемь стран на 14 книг.</p>
+          <p class="card__note">США — <span data-stat="geoUS">32</span>: почти весь нон-фикшн. Россия — <span data-stat="geoRU">21</span>: канон и фантастика. Остальная география — <span data-stat="geoRestN">8</span> стран на <span data-stat="geoRestBooks">14</span> книг.</p>
         </article>
 
         <article class="card card--half card--limbo">
@@ -353,7 +353,7 @@
         <span class="sec-num">04</span>
         <span class="sec-kicker">Рекомендации</span>
         <h2 id="recTitle" class="sec-title">Что дальше</h2>
-        <p class="sec-sub">Девять входов: три — в своих авторов, три — в дыры, три — по формуле вкуса. Процент — совпадение с вашим профилем, не рейтинг книги.</p>
+        <p class="sec-sub">Три входа: свои авторы, дыры в полке, формула вкуса. «Попадание» — насколько книга похожа на ваши высокие оценки (жанр и средняя автора), «польза» — что она добавляет библиотеке. Оба числа считаются из полки; это эвристика, а не предсказание балла.</p>
       </div>
       <div class="recgroups" id="recsGrid"></div>
     </div>
@@ -366,7 +366,7 @@
         <span class="sec-num">05</span>
         <span class="sec-kicker">План</span>
         <h2 id="planTitle" class="sec-title">2027</h2>
-        <p class="sec-sub">16 книг, по одной в три недели. P1 — ядро вкуса, P2 — расширение, P3 — свободный слот. План не догма: отмечайте прочитанное, и он пересчитается.</p>
+        <p class="sec-sub"><span data-stat="planTotal">16</span> книг, по одной в три недели. P1 — ядро вкуса, P2 — расширение, P3 — свободный слот. Отметка пишется в коллекцию: книга становится прочитанной.</p>
       </div>
 
       <div class="plan__top">
@@ -474,6 +474,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
+<script src="recs.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

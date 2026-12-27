@@ -7,6 +7,11 @@
 
   const STORE = 'marginalia.books.v1';
   const STORE_PLAN = 'marginalia.plan.v1';
+  const STORE_DISMISSED = 'marginalia.dismissed.v1';
+  const STORE_VER = 'marginalia.data.v';
+  // Женщины-авторы на полке — нужны для счётчика «на полях».
+  // Список ведётся вручную: в данных пола автора нет.
+  const WOMEN_AUTHORS = new Set(['rand']);
   const STATUS_LABEL = { read: 'Прочитал', reading: 'Читаю', backlog: 'Беклог', paused: 'Отложил' };
   const STATUS_SHORT = { read: 'прочитано', reading: 'читаю', backlog: 'беклог', paused: 'отложено' };
   const GENRE_COLOR = {
@@ -104,7 +109,7 @@
   function seedBooks() {
     return clone(BOOKS).map((b, i) => ({
       ...b,
-      finish: b.s === 'read' ? '' : '',
+      finish: b.finish || '',
       order: i
     }));
   }
@@ -112,10 +117,14 @@
   function loadBooks() {
     try {
       const raw = localStorage.getItem(STORE);
-      if (!raw) return seedBooks();
+      if (!raw) {
+        const seeded = seedBooks();
+        saveVersion();
+        return seeded;
+      }
       const arr = JSON.parse(raw);
       if (!Array.isArray(arr) || !arr.length) return seedBooks();
-      return arr.map((b, i) => ({
+      const books = arr.map((b, i) => ({
         id: b.id || 'b' + i,
         t: b.t || 'Без названия',
         a: b.a || '—',
@@ -130,7 +139,38 @@
         finish: b.finish || '',
         n: b.n || ''
       }));
+      return applySeedUpdates(books);
     } catch (e) { return seedBooks(); }
+  }
+
+  function saveVersion() {
+    try { localStorage.setItem(STORE_VER, String(DATA_VERSION)); } catch (e) { /* приватный режим */ }
+  }
+
+  /* Правки снимка (SEED_UPDATES в data.js) доезжают и до тех, у кого полка
+     уже лежит в localStorage: иначе новые статусы книг не появятся. */
+  function applySeedUpdates(books) {
+    let current = 1;
+    try { current = Number(localStorage.getItem(STORE_VER)) || 1; } catch (e) { /* приватный режим */ }
+    if (current >= DATA_VERSION) return books;
+    const ids = new Set();
+    Object.keys(SEED_UPDATES || {}).forEach((v) => {
+      if (Number(v) > current) SEED_UPDATES[v].forEach((id) => ids.add(id));
+    });
+    const out = books.map((b) => {
+      if (!ids.has(b.id)) return b;
+      const seed = BOOKS.find((x) => x.id === b.id);
+      if (!seed) return b;
+      return { ...b, t: seed.t, s: seed.s, my: seed.my, finish: seed.finish || '', n: seed.n || '' };
+    });
+    try { localStorage.setItem(STORE, JSON.stringify(out)); } catch (e) { /* приватный режим */ }
+    saveVersion();
+    return out;
+  }
+
+  function loadDismissed() {
+    try { return new Set(JSON.parse(localStorage.getItem(STORE_DISMISSED)) || []); }
+    catch (e) { return new Set(); }
   }
 
   function loadPlan() {
@@ -145,11 +185,13 @@
     q: '',
     sort: 'added',
     planDone: loadPlan(),
+    dismissed: loadDismissed(),
     armedDelete: null
   };
 
   const saveBooks = () => { try { localStorage.setItem(STORE, JSON.stringify(state.books)); } catch (e) { /* приватный режим */ } };
   const savePlan = () => { try { localStorage.setItem(STORE_PLAN, JSON.stringify([...state.planDone])); } catch (e) { /* приватный режим */ } };
+  const saveDismissed = () => { try { localStorage.setItem(STORE_DISMISSED, JSON.stringify([...state.dismissed])); } catch (e) { /* приватный режим */ } };
 
   /* ---------- производные ---------- */
   const read = () => state.books.filter((b) => b.s === 'read' && b.my > 0);
@@ -171,10 +213,37 @@
   /* ---------- статистика в тексте ---------- */
   function renderStats() {
     const total = state.books.length;
-    const rd = state.books.filter((b) => b.s === 'read').length;
-    const fives = state.books.filter((b) => b.my === 5).length;
+    const readBooks = state.books.filter((b) => b.s === 'read');
+    const rd = readBooks.length;
+    const rated = readBooks.filter((b) => b.my > 0);
+    const ratedCount = rated.length;
+    const fives = rated.filter((b) => b.my === 5).length;
+    const below45 = rated.filter((b) => b.my < 4.5).length;
     const paused = state.books.filter((b) => b.s === 'paused').length;
     const a = avgMine();
+
+    const authors = new Set(state.books.map((b) => b.k)).size;
+    const women = new Set(state.books.filter((b) => WOMEN_AUTHORS.has(b.k)).map((b) => b.k)).size;
+    const dated = state.books.map((b) => (b.d || '').slice(0, 4)).filter(Boolean).map(Number).filter(Boolean);
+    const years = dated.length ? `${Math.min(...dated)}—${Math.max(...dated)}` : '—';
+    const grVals = rated.filter((b) => b.gr > 0).map((b) => b.gr);
+    const grAvg = grVals.length ? grVals.reduce((s, v) => s + v, 0) / grVals.length : 0;
+    const newestYear = Math.max(0, ...state.books.map((b) => Number(b.y) || 0));
+    const nov2026 = state.books.filter((b) => (b.d || '').slice(0, 7) === '2026-11').length;
+
+    const nfBooks = state.books.filter((b) => b.g[0] === 'nonfiction');
+    const nfRead = nfBooks.filter((b) => b.s === 'read').length;
+    const nfPaused = nfBooks.filter((b) => b.s === 'paused').length;
+
+    const best = rated.map((b) => ({ t: b.t, d: b.my - b.gr })).sort((x, y) => y.d - x.d)[0];
+    const topDiff = best
+      ? `«${best.t}» (${best.d >= 0 ? '+' : ''}${best.d.toFixed(2).replace('.', ',')})`
+      : '—';
+
+    const geo = {};
+    state.books.forEach((b) => { if (b.c) geo[b.c] = (geo[b.c] || 0) + 1; });
+    const rest = Object.entries(geo).filter(([c]) => c !== 'США' && c !== 'Россия');
+
     const set = (k, v) => $$(`[data-stat="${k}"]`).forEach((el) => { el.textContent = v; });
     set('total', total);
     set('read', rd);
@@ -182,6 +251,27 @@
     set('fives', fives);
     set('readPct', total ? Math.round((rd / total) * 100) + '%' : '0%');
     set('limbo', paused);
+    set('ratedCount', ratedCount);
+    set('authors', authors);
+    set('women', women);
+    set('below45', below45);
+    set('years', years);
+    set('grAvg', grAvg ? grAvg.toFixed(2) : '—');
+    set('fivesPct', ratedCount ? Math.round((fives / ratedCount) * 100) + '%' : '0%');
+    set('newestYear', newestYear || '—');
+    set('nov2026', nov2026);
+    set('nfRead', nfRead);
+    set('nfTotal', nfBooks.length);
+    set('nfPaused', nfPaused);
+    set('topDiff', topDiff);
+    set('geoUS', geo['США'] || 0);
+    set('geoRU', geo['Россия'] || 0);
+    set('geoRestN', rest.length);
+    set('geoRestBooks', rest.reduce((s, [, n]) => s + n, 0));
+    set('planTotal', PLAN_2027.length);
+    $$('[data-author]').forEach((el) => {
+      el.textContent = state.books.filter((b) => b.k === el.dataset.author).length;
+    });
   }
 
   /* ---------- hero ---------- */
@@ -444,25 +534,40 @@
       { key: 'gap', title: 'Зияющие дыры', note: 'того, чего нет на полке' },
       { key: 'formula', title: 'Формула вкуса', note: 'по вектору, а не по жанру' }
     ];
-    $('#recsGrid').innerHTML = groups.map((g) => `
-      <div class="recgroup">
+    const model = window.MarginaliaRecs;
+    const profile = model.buildProfile(state.books);
+    const ranked = model.rank(profile, REC_CANDIDATES, state.dismissed);
+    const planByTitle = new Map(PLAN_2027.map((p) => [p.t.toLowerCase(), p]));
+
+    $('#recsGrid').innerHTML = groups.map((g) => {
+      const items = ranked.filter((r) => r.grp === g.key);
+      if (!items.length) return '';
+      return `<div class="recgroup">
         <div class="recgroup__head"><h3>${g.title}</h3><span>${g.note}</span></div>
-        ${RECS.filter((r) => r.grp === g.key).map((r) => {
-          const exists = state.books.some((b) => b.t.toLowerCase() === r.t.toLowerCase());
+        ${items.map((r) => {
+          const plan = planByTitle.get(r.t.toLowerCase());
+          const why = r.authorMean
+            ? `автор: ${r.authorBooks} кн., средняя ${r.authorMean.toFixed(2).replace('.', ',')}`
+            : 'автор на полке не проверен';
           return `<article class="reccard">
-            ${coverHTML({ id: 'rec-' + hash(r.t), t: r.t, a: r.a, g: [r.g], y: '', my: 0 }, 'cover--sm')}
+            ${coverHTML({ id: 'rec-' + hash(r.t), t: r.t, a: r.a, g: r.g, y: '', my: 0 }, 'cover--sm')}
             <div class="reccard__body">
-              <p class="reccard__match"><b>${r.match}%</b> совпадение</p>
+              <p class="reccard__match" title="попадание = жанровый профиль + байесовская средняя автора; польза = новая клетка в библиотеке">
+                <b>${r.taste}%</b> попадание <i>·</i> <b>${r.strategic}%</b> польза
+              </p>
               <p class="reccard__t">${esc(r.t)}</p>
               <p class="reccard__a">${esc(r.a)}</p>
               <p class="reccard__why">${esc(r.why)}</p>
-              <button class="linkbtn reccard__add" type="button" data-rec="${esc(r.t)}" ${exists ? 'disabled' : ''}>
-                ${exists ? 'уже на полке' : 'в беклог'} <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>
-              </button>
+              <p class="reccard__facts">${esc(why)}${r.gaps.length ? ' · ' + esc(r.gaps.join(', ')) : ''}${plan ? ' · в плане 2027, Q' + plan.q : ''}</p>
+              <div class="reccard__actions">
+                <button class="linkbtn reccard__add" type="button" data-rec="${esc(r.t)}">в беклог <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <button class="linkbtn linkbtn--danger" type="button" data-dismiss="${esc(r.t)}">не интересно</button>
+              </div>
             </div>
           </article>`;
         }).join('')}
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }
 
   /* ---------- план ---------- */
@@ -477,8 +582,9 @@
         ${items.map((p) => {
           const key = p.q + '|' + p.t;
           const done = state.planDone.has(key);
+          const fromLabel = p.from === 'reading' ? 'читаю' : p.from === 'backlog' ? 'из беклога' : (p.g === 'nonfiction' ? 'нон-фикшн' : 'худож.');
           return `<div class="plancard ${done ? 'is-done' : ''}" style="--pc:${p.p === 1 ? 'var(--lime)' : p.p === 2 ? 'var(--sea)' : 'var(--brass)'}">
-            <div class="plancard__top"><b class="p p${p.p}">P${p.p}</b><span class="plancard__q">${p.g === 'nonfiction' ? 'нон-фикшн' : 'худож.'}</span></div>
+            <div class="plancard__top"><b class="p p${p.p}">P${p.p}</b><span class="plancard__q">${fromLabel}</span></div>
             <p class="plancard__t">${esc(p.t)}</p>
             <p class="plancard__a">${esc(p.a)}</p>
             <p class="plancard__why">${esc(p.why)}</p>
@@ -497,6 +603,23 @@
     $('#planPct').textContent = pct + '%';
 
     $('#skipList').innerHTML = SKIP_2027.map((s) => `<li>${esc(s.t)}<span>${esc(s.why)}</span></li>`).join('');
+  }
+
+  /* Отметка в плане пишется в коллекцию: книга находится по названию,
+     получает статус «прочитана» или добавляется, если её там не было. */
+  function markPlanRead(p) {
+    const today = new Date().toISOString().slice(0, 10);
+    const i = state.books.findIndex((b) => b.t.trim().toLowerCase() === p.t.trim().toLowerCase());
+    if (i > -1) {
+      const b = state.books[i];
+      if (b.s !== 'read') state.books[i] = { ...b, s: 'read', finish: b.finish || today };
+    } else {
+      state.books.push({
+        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: '', y: 0, gr: 0, my: 0,
+        s: 'read', d: today, finish: today, n: 'Из плана 2027 · Q' + p.q
+      });
+    }
+    saveBooks();
   }
 
   /* ---------- модалка ---------- */
@@ -674,27 +797,43 @@
       if (b) openModal(b);
     });
 
-    // рекомендации → беклог
+    // рекомендации → беклог / не интересно
     $('#recsGrid').addEventListener('click', (e) => {
+      const dis = e.target.closest('[data-dismiss]');
+      if (dis) {
+        state.dismissed.add(dis.dataset.dismiss);
+        saveDismissed(); renderRecs(); observeReveal(); toast('Больше не показываем');
+        return;
+      }
       const btn = e.target.closest('[data-rec]');
       if (!btn || btn.disabled) return;
-      const rec = RECS.find((r) => r.t === btn.dataset.rec);
+      const rec = REC_CANDIDATES.find((r) => r.t === btn.dataset.rec);
       if (!rec) return;
       const b = {
-        id: 'b-' + Date.now(), t: rec.t, a: rec.a, k: 'r-' + hash(rec.a), g: [rec.g],
-        c: '', y: '', gr: 0, my: 0, s: 'backlog', d: new Date().toISOString().slice(0, 10), finish: '', n: 'Из рекомендаций · ' + rec.why
+        id: 'b-' + Date.now(), t: rec.t, a: rec.a, k: 'r-' + hash(rec.a), g: rec.g.slice(),
+        c: rec.c || '', y: '', gr: 0, my: 0, s: 'backlog', d: new Date().toISOString().slice(0, 10), finish: '', n: 'Из рекомендаций · ' + rec.why
       };
       state.books.push(b);
       saveBooks(); renderAll(); toast('«' + rec.t + '» в беклоге');
     });
 
-    // план
+    // план: отметка пишется в коллекцию
     $('#planGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-plan]');
       if (!btn) return;
       const key = btn.dataset.plan;
-      if (state.planDone.has(key)) state.planDone.delete(key); else state.planDone.add(key);
-      savePlan(); renderPlan(); observeReveal();
+      const plan = PLAN_2027.find((p) => p.q + '|' + p.t === key);
+      if (state.planDone.has(key)) {
+        state.planDone.delete(key);
+        if (plan) {
+          const added = state.books.filter((b) => b.t.trim().toLowerCase() === plan.t.toLowerCase() && (b.n || '').startsWith('Из плана 2027'));
+          if (added.length) { state.books = state.books.filter((b) => !added.includes(b)); saveBooks(); }
+        }
+      } else {
+        state.planDone.add(key);
+        if (plan) markPlanRead(plan);
+      }
+      savePlan(); renderAll(); toast(state.planDone.has(key) ? 'Отмечено прочитанным' : 'Отметка снята');
     });
 
     // превью обложки над корешком
@@ -811,7 +950,7 @@
     });
 
     $('#resetBtn').addEventListener('click', () => {
-      if (!confirm('Вернуть исходные 67 книг? Ваши добавления и правки пропадут.')) return;
+      if (!confirm(`Вернуть исходные ${BOOKS.length} книг? Ваши добавления и правки пропадут.`)) return;
       state.books = seedBooks();
       state.planDone = new Set();
       saveBooks(); savePlan(); renderAll(); toast('Полка сброшена');
