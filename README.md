@@ -1,8 +1,10 @@
-# Маргиналии
+# Ex Libris
+
+*marginalia — прежнее имя проекта.*
 
 Личная библиотека как система координат: профиль читателя, аналитика 108 книг, полка с тремя режимами, рекомендации и план чтения на 2027 год.
 
-**Живая версия:** https://dimkasus.github.io/marginalia/ (GitHub Pages, ветка `main`, папка `/`).
+**Живая версия:** https://dimkasus.github.io/exlibris/ (GitHub Pages, ветка `main`, папка `/`).
 
 ![Главный экран](preview/hero.png)
 

@@ -1,5 +1,5 @@
 /* ============================================================
-   МАРГИНАЛИИ — логика
+   EX LIBRIS — логика
    Ванильный JS, без сборки. Состояние — в localStorage.
    ============================================================ */
 (function () {
@@ -1089,7 +1089,7 @@
       const blob = new Blob([JSON.stringify(state.books, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'marginalia-books.json';
+      a.download = 'ex-libris-books.json';
       a.click();
       URL.revokeObjectURL(a.href);
       toast('JSON выгружен');
