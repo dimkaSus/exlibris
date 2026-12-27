@@ -630,13 +630,13 @@
      получает статус «прочитана» или добавляется, если её там не было. */
   function markPlanRead(p) {
     const today = new Date().toISOString().slice(0, 10);
-    const i = state.books.findIndex((b) => b.t.trim().toLowerCase() === p.t.trim().toLowerCase());
+    const i = state.books.findIndex((b) => (p.bid && b.id === p.bid) || b.t.trim().toLowerCase() === p.t.trim().toLowerCase());
     if (i > -1) {
       const b = state.books[i];
       if (b.s !== 'read') state.books[i] = { ...b, s: 'read', finish: b.finish || today };
     } else {
       state.books.push({
-        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: '', y: 0, gr: 0, my: 0,
+        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: '', y: p.y || 0, gr: p.gr || 0, my: 0,
         s: 'read', d: today, finish: today, n: 'Из плана 2027 · Q' + p.q
       });
     }
@@ -832,7 +832,7 @@
       if (!rec) return;
       const b = {
         id: 'b-' + Date.now(), t: rec.t, a: rec.a, k: 'r-' + hash(rec.a), g: rec.g.slice(),
-        c: rec.c || '', y: '', gr: 0, my: 0, s: 'backlog', d: new Date().toISOString().slice(0, 10), finish: '', n: 'Из рекомендаций · ' + rec.why
+        c: rec.c || '', y: rec.y || 0, gr: rec.gr || 0, my: 0, s: 'backlog', d: new Date().toISOString().slice(0, 10), finish: '', n: 'Из рекомендаций · ' + rec.why
       };
       state.books.push(b);
       saveBooks(); renderAll(); toast('«' + rec.t + '» в беклоге');
@@ -847,8 +847,15 @@
       if (state.planDone.has(key)) {
         state.planDone.delete(key);
         if (plan) {
-          const added = state.books.filter((b) => b.t.trim().toLowerCase() === plan.t.toLowerCase() && (b.n || '').startsWith('Из плана 2027'));
-          if (added.length) { state.books = state.books.filter((b) => !added.includes(b)); saveBooks(); }
+          // возвращаем книге статус, который был до отметки: из плана — удаляем
+          const idx = state.books.findIndex((b) => (plan.bid && b.id === plan.bid) || b.t.trim().toLowerCase() === plan.t.toLowerCase());
+          if (idx > -1) {
+            const b = state.books[idx];
+            if (plan.from === 'reading') state.books[idx] = { ...b, s: 'reading', finish: '' };
+            else if (plan.from === 'backlog') state.books[idx] = { ...b, s: 'backlog', finish: '' };
+            else if ((b.n || '').startsWith('Из плана 2027')) state.books = state.books.filter((_, j) => j !== idx);
+            saveBooks();
+          }
         }
       } else {
         state.planDone.add(key);
