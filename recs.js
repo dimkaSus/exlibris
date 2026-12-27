@@ -82,14 +82,64 @@
     };
   }
 
-  function rank(profile, candidates, dismissed) {
-    const dis = dismissed || new Set();
-    return candidates
-      .filter((c) => !profile.shelfTitles.has(String(c.t).trim().toLowerCase()))
-      .filter((c) => !dis.has(c.t))
-      .map((c) => ({ ...c, ...scoreCandidate(profile, c) }))
-      .sort((x, y) => y.score - x.score);
+  const DEFAULT_QUOTAS = { women: 2, nonfiction: 1, newCountry: 2 };
+
+  function similarity(a, b) {
+    let s = 0;
+    if (a.k === b.k) s += 0.5;
+    else if (a.g.some((g) => b.g.includes(g))) s += 0.3;
+    if (a.c && a.c === b.c) s += 0.2;
+    return s;
   }
 
-  global.MarginaliaRecs = { buildProfile, scoreCandidate, rank };
+  /* Отбор с разнообразием (MMR) и квотами.
+     exclude — названия книг, которые уже стоят в плане 2027. */
+  function select(profile, candidates, opts) {
+    const o = opts || {};
+    const limit = o.limit || 12;
+    const dis = o.dismissed || new Set();
+    const excl = new Set((o.exclude || []).map((t) => String(t).trim().toLowerCase()));
+    const pool = candidates
+      .filter((c) => !profile.shelfTitles.has(String(c.t).trim().toLowerCase()))
+      .filter((c) => !excl.has(String(c.t).trim().toLowerCase()))
+      .filter((c) => !dis.has(c.t))
+      .map((c) => ({ ...c, ...scoreCandidate(profile, c), newCountry: !!(c.c && !profile.countries.has(c.c)) }));
+
+    const quotas = o.quotas || DEFAULT_QUOTAS;
+    const met = (picked, key) => {
+      if (key === 'women') return picked.filter((x) => x.f).length;
+      if (key === 'nonfiction') return picked.filter((x) => x.g[0] === 'nonfiction').length;
+      if (key === 'newCountry') return picked.filter((x) => x.newCountry).length;
+      return 0;
+    };
+    const need = (picked, key) => Math.max(0, (quotas[key] || 0) - met(picked, key));
+    const satisfiesNeed = (c, picked) =>
+      (need(picked, 'women') > 0 && c.f) ||
+      (need(picked, 'nonfiction') > 0 && c.g[0] === 'nonfiction') ||
+      (need(picked, 'newCountry') > 0 && c.newCountry);
+
+    const picked = [];
+    const rest = pool.slice();
+    while (picked.length < limit && rest.length) {
+      const left = limit - picked.length;
+      const totalNeed = Object.keys(quotas).reduce((sum, k) => sum + need(picked, k), 0);
+      let cands = rest;
+      if (totalNeed > 0 && left <= totalNeed) {
+        const forced = rest.filter((c) => satisfiesNeed(c, picked));
+        if (forced.length) cands = forced;
+      }
+      let best = null;
+      let bestVal = -Infinity;
+      cands.forEach((c) => {
+        const maxSim = picked.length ? Math.max(...picked.map((s) => similarity(c, s))) : 0;
+        const val = 0.75 * (c.score / 100) - 0.25 * maxSim;
+        if (val > bestVal) { bestVal = val; best = c; }
+      });
+      picked.push(best);
+      rest.splice(rest.indexOf(best), 1);
+    }
+    return picked;
+  }
+
+  global.MarginaliaRecs = { buildProfile, scoreCandidate, select };
 })(window);

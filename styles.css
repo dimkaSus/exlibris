@@ -568,6 +568,7 @@ ul,ol{padding:0;list-style:none}
 #modalTitle{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field--row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field--row3{grid-template-columns:1.25fr 1fr .75fr}
 .field label,.field .field-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .field input,.field select,.field textarea{
   width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:2px;

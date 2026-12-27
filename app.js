@@ -133,6 +133,8 @@
         c: b.c || '',
         y: b.y || 0,
         gr: Number(b.gr) || 0,
+        gid: b.gid ? String(b.gid) : '',
+        pages: Number(b.pages) || 0,
         my: Number(b.my) || 0,
         s: ['read', 'reading', 'backlog', 'paused'].includes(b.s) ? b.s : 'backlog',
         d: b.d || new Date().toISOString().slice(0, 10),
@@ -161,7 +163,7 @@
       if (!ids.has(b.id)) return b;
       const seed = BOOKS.find((x) => x.id === b.id);
       if (!seed) return b;
-      return { ...b, t: seed.t, s: seed.s, my: seed.my, y: seed.y, finish: seed.finish || '', n: seed.n || '' };
+      return { ...b, t: seed.t, s: seed.s, my: seed.my, y: seed.y, gid: seed.gid || '', pages: seed.pages || 0, finish: seed.finish || '', n: seed.n || '' };
     });
     // новые книги снимка, которых ещё нет в локальной полке
     const add = new Set();
@@ -557,11 +559,15 @@
     ];
     const model = window.MarginaliaRecs;
     const profile = model.buildProfile(state.books);
-    const ranked = model.rank(profile, REC_CANDIDATES, state.dismissed);
-    const planByTitle = new Map(PLAN_2027.map((p) => [p.t.toLowerCase(), p]));
+    // рекомендации не повторяют план 2027; отбор — MMR с квотами
+    const ranked = model.select(profile, REC_CANDIDATES, {
+      dismissed: state.dismissed,
+      exclude: PLAN_2027.map((p) => p.t),
+      limit: 12
+    });
 
     if (!ranked.length) {
-      $('#recsGrid').innerHTML = `<div class="empty"><div><h3>Кандидаты кончились</h3><p>Все ${REC_CANDIDATES.length} скрыты кнопкой «не интересно» или уже стоят на полке. <button class="linkbtn" type="button" data-reset-dismiss>вернуть скрытые</button></p></div></div>`;
+      $('#recsGrid').innerHTML = `<div class="empty"><div><h3>Кандидаты кончились</h3><p>Всё скрыто кнопкой «не интересно» или уже стоит на полке и в плане. <button class="linkbtn" type="button" data-reset-dismiss>вернуть скрытые</button></p></div></div>`;
       return;
     }
     $('#recsGrid').innerHTML = groups.map((g) => {
@@ -570,7 +576,6 @@
       return `<div class="recgroup">
         <div class="recgroup__head"><h3>${g.title}</h3><span>${g.note}</span></div>
         ${items.map((r) => {
-          const plan = planByTitle.get(r.t.toLowerCase());
           const why = r.authorMean
             ? `оценено ${r.authorBooks} кн. автора, средняя ${r.authorMean.toFixed(2).replace('.', ',')}`
             : 'автор на полке не проверен';
@@ -583,7 +588,7 @@
               <p class="reccard__t">${esc(r.t)}</p>
               <p class="reccard__a">${esc(r.a)}</p>
               <p class="reccard__why">${esc(r.why)}</p>
-              <p class="reccard__facts">${esc(why)}${r.gaps.length ? ' · ' + esc(r.gaps.join(', ')) : ''}${plan ? ' · в плане 2027, Q' + plan.q : ''}</p>
+              <p class="reccard__facts">${esc(why)}${r.pages ? ' · ' + r.pages + ' стр.' : ''}${r.gaps.length ? ' · ' + esc(r.gaps.join(', ')) : ''}</p>
               <div class="reccard__actions">
                 <button class="linkbtn reccard__add" type="button" data-rec="${esc(r.t)}">в беклог <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
                 <button class="linkbtn linkbtn--danger" type="button" data-dismiss="${esc(r.t)}">не интересно</button>
@@ -640,7 +645,8 @@
       if (b.s !== 'read') state.books[i] = { ...b, s: 'read', finish: b.finish || today };
     } else {
       state.books.push({
-        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: '', y: p.y || 0, gr: p.gr || 0, my: 0,
+        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: '', y: p.y || 0, gr: p.gr || 0,
+        gid: p.gid || '', pages: p.pages || 0, my: 0,
         s: 'read', d: today, finish: today, n: 'Из плана 2027 · Q' + p.q
       });
     }
@@ -704,8 +710,9 @@
     $('#fGenre').value = b.g[0];
     $('#fStatus').value = b.s;
     $('#fDate').value = b.finish || '';
+    $('#fPages').value = b.pages || '';
     $('#fNote').value = b.n || '';
-    $('#modalMeta').textContent = [b.c, b.y, GENRES[b.g[0]] ? GENRES[b.g[0]].label : ''].filter(Boolean).join(' · ') || 'новая запись';
+    $('#modalMeta').textContent = [b.c, b.y, b.pages ? b.pages + ' стр.' : '', GENRES[b.g[0]] ? GENRES[b.g[0]].label : ''].filter(Boolean).join(' · ') || 'новая запись';
     $('#modalGr').textContent = b.gr ? `Goodreads: ${ratingText(b.gr)}` : 'Goodreads: —';
     $('#deleteBtn').style.display = book ? '' : 'none';
     $('#deleteBtn').textContent = 'Удалить';
@@ -742,6 +749,8 @@
       c: (editingId ? (state.books.find((x) => x.id === editingId) || {}).c : '') || '',
       y: (editingId ? (state.books.find((x) => x.id === editingId) || {}).y : '') || '',
       gr: (editingId ? (state.books.find((x) => x.id === editingId) || {}).gr : 0) || 0,
+      gid: (editingId ? (state.books.find((x) => x.id === editingId) || {}).gid : '') || '',
+      pages: Math.max(0, Number($('#fPages').value) || 0),
       my: draftRating,
       s: $('#fStatus').value,
       d: (editingId ? (state.books.find((x) => x.id === editingId) || {}).d : '') || new Date().toISOString().slice(0, 10),
@@ -755,6 +764,99 @@
     $('#modalCover').innerHTML = coverHTML({ ...d, t: d.t || 'Новая книга', a: d.a || 'Автор', my: d.my });
     $('#modalTitle').textContent = editingId ? (d.t || 'Без названия') : 'Добавить книгу';
     if (d.gr) $('#modalGr').textContent = `Goodreads: ${ratingText(d.gr)}`;
+  }
+
+  /* ---------- импорт Goodreads CSV ---------- */
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+        } else field += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (ch !== '\r') field += ch;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    if (!rows.length) return [];
+    const head = rows.shift().map((h) => h.replace(/^\uFEFF/, '').trim());
+    return rows.filter((r) => r.some((c) => c.trim())).map((r) => {
+      const o = {};
+      head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
+      return o;
+    });
+  }
+
+  const csvDate = (v) => {
+    const m = String(v || '').match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+    return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+  };
+  const csvShelf = (v) => ({ read: 'read', 'currently-reading': 'reading', 'to-read': 'backlog' }[String(v || '').toLowerCase()] || '');
+  const normTitle = (v) => String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+  function planGoodreadsSync(rows) {
+    const gidIndex = new Map();
+    const titleIndex = new Map();
+    state.books.forEach((b) => {
+      if (b.gid) gidIndex.set(String(b.gid), b);
+      titleIndex.set(normTitle(b.t), b);
+    });
+    const updates = [];
+    const adds = [];
+    const today = new Date().toISOString().slice(0, 10);
+    rows.forEach((r) => {
+      const gid = r['Book Id'];
+      const shelf = csvShelf(r['Exclusive Shelf']);
+      const rating = Math.round((Number(r['My Rating']) || 0) * 100) / 100;
+      if (!gid && !r.Title) return;
+      const hit = (gid && gidIndex.get(gid)) || titleIndex.get(normTitle(r.Title));
+      if (hit) {
+        const patch = {};
+        if ((Number(hit.my) || 0) !== rating) patch.my = rating;
+        if (shelf && hit.s !== 'paused' && hit.s !== shelf) patch.s = shelf;
+        const da = csvDate(r['Date Added']);
+        if (da && hit.d !== da) patch.d = da;
+        const dr = csvDate(r['Date Read']);
+        if (dr && (hit.finish || '') !== dr) patch.finish = dr;
+        const y = Number(r['Original Publication Year']) || 0;
+        if (y && Number(hit.y) !== y) patch.y = y;
+        const pg = Number(r['Number of Pages']) || 0;
+        if (pg && Number(hit.pages) !== pg) patch.pages = pg;
+        if (gid && hit.gid !== gid) patch.gid = gid;
+        if (Object.keys(patch).length) updates.push({ id: hit.id, patch });
+      } else {
+        const author = r.Author || '—';
+        const sameAuthor = state.books.find((b) => b.a.toLowerCase() === author.toLowerCase());
+        adds.push({
+          id: 'gr-' + (gid || hash(r.Title)), t: r.Title || 'Без названия', a: author,
+          k: sameAuthor ? sameAuthor.k : 'gr-' + hash(author), g: [sameAuthor ? sameAuthor.g[0] : 'novel'],
+          c: sameAuthor ? sameAuthor.c : '', y: Number(r['Original Publication Year']) || 0,
+          gr: 0, gid: gid || '', pages: Number(r['Number of Pages']) || 0, my: rating,
+          s: shelf || 'backlog', d: csvDate(r['Date Added']) || today, finish: csvDate(r['Date Read']),
+          n: 'Из импорта Goodreads'
+        });
+      }
+    });
+    return { updates, adds, total: rows.length };
+  }
+
+  function importGoodreadsText(text) {
+    const rows = parseCSV(text);
+    if (!rows.length) { toast('В CSV нет строк'); return; }
+    const sync = planGoodreadsSync(rows);
+    const msg = `Goodreads CSV: ${sync.total} строк. Обновить: ${sync.updates.length}, добавить новых: ${sync.adds.length}. Применить?`;
+    if (!confirm(msg)) return;
+    sync.updates.forEach((u) => {
+      const i = state.books.findIndex((b) => b.id === u.id);
+      if (i > -1) state.books[i] = { ...state.books[i], ...u.patch };
+    });
+    sync.adds.forEach((b) => state.books.push(b));
+    saveBooks(); renderAll();
+    toast(`Обновлено: ${sync.updates.length}, добавлено: ${sync.adds.length}`);
   }
 
   /* ---------- события ---------- */
@@ -852,7 +954,8 @@
       if (!rec) return;
       const b = {
         id: 'b-' + Date.now(), t: rec.t, a: rec.a, k: 'r-' + hash(rec.a), g: rec.g.slice(),
-        c: rec.c || '', y: rec.y || 0, gr: rec.gr || 0, my: 0, s: 'backlog', d: new Date().toISOString().slice(0, 10), finish: '', n: 'Из рекомендаций · ' + rec.why
+        c: rec.c || '', y: rec.y || 0, gr: rec.gr || 0, gid: rec.gid || '', pages: rec.pages || 0, my: 0,
+        s: 'backlog', d: new Date().toISOString().slice(0, 10), finish: '', n: 'Из рекомендаций · ' + rec.why
       };
       state.books.push(b);
       saveBooks(); renderAll(); toast('«' + rec.t + '» в беклоге');
@@ -999,13 +1102,23 @@
           if (!Array.isArray(arr) || !arr.length) throw new Error('bad');
           state.books = arr.map((b, i) => ({
             id: b.id || 'i-' + i, t: b.t || b.title || 'Без названия', a: b.a || b.author || '—',
-            k: b.k || 'i-' + i, g: b.g || ['novel'], c: b.c || '', y: b.y || 0, gr: b.gr || 0,
+            k: b.k || 'i-' + i, g: Array.isArray(b.g) && b.g.length ? b.g : ['novel'], c: b.c || '', y: b.y || 0,
+            gr: b.gr || 0, gid: b.gid ? String(b.gid) : '', pages: Number(b.pages) || 0,
             my: b.my || 0, s: b.s || 'backlog', d: b.d || new Date().toISOString().slice(0, 10),
             finish: b.finish || '', n: b.n || ''
           }));
           saveBooks(); renderAll(); toast('Импортировано: ' + state.books.length);
         } catch (err) { toast('Не получилось прочитать файл'); }
       };
+      fr.readAsText(file);
+      e.target.value = '';
+    });
+
+    $('#csvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => { importGoodreadsText(String(fr.result)); };
       fr.readAsText(file);
       e.target.value = '';
     });

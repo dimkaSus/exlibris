@@ -339,7 +339,8 @@
         <button class="btn btn--lime" type="button" data-open-add><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Добавить книгу</button>
         <div class="filebtns">
           <button class="linkbtn" type="button" id="exportBtn">Экспорт JSON</button>
-          <label class="linkbtn">Импорт<input type="file" id="importInput" accept="application/json" hidden></label>
+          <label class="linkbtn">Импорт JSON<input type="file" id="importInput" accept="application/json" hidden></label>
+          <label class="linkbtn">Импорт Goodreads CSV<input type="file" id="csvInput" accept=".csv,text/csv" hidden></label>
           <button class="linkbtn linkbtn--danger" type="button" id="resetBtn">Сбросить к исходным</button>
         </div>
       </div>
@@ -353,7 +354,7 @@
         <span class="sec-num">04</span>
         <span class="sec-kicker">Рекомендации</span>
         <h2 id="recTitle" class="sec-title">Что дальше</h2>
-        <p class="sec-sub">Три входа: свои авторы, дыры в полке, формула вкуса. «Попадание» — насколько книга похожа на ваши высокие оценки (жанр и средняя автора), «польза» — что она добавляет библиотеке. Оба числа считаются из полки; это эвристика, а не предсказание балла.</p>
+        <p class="sec-sub">Три входа: свои авторы, дыры в полке, формула вкуса. «Попадание» — насколько книга похожа на ваши высокие оценки (жанр и средняя автора), «польза» — что она добавляет библиотеке. Отбор — MMR с квотами: две женщины-автора, один нон-фикшн, две новые страны; книги из плана 2027 здесь не повторяются.</p>
       </div>
       <div class="recgroups" id="recsGrid"></div>
     </div>
@@ -444,7 +445,7 @@
           </select>
         </div>
       </div>
-      <div class="field field--row">
+      <div class="field field--row field--row3">
         <div>
           <span class="field-label" id="fRatingLabel">Оценка</span>
           <div class="ratinginput" id="fRatingWrap" role="group" aria-labelledby="fRatingLabel" aria-describedby="ratingVal">
@@ -454,6 +455,10 @@
         <div>
           <label for="fDate">Дата окончания</label>
           <input id="fDate" name="finish" type="date">
+        </div>
+        <div>
+          <label for="fPages">Страниц</label>
+          <input id="fPages" name="pages" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="—" autocomplete="off">
         </div>
       </div>
       <div class="field">
