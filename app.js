@@ -161,7 +161,7 @@
       if (!ids.has(b.id)) return b;
       const seed = BOOKS.find((x) => x.id === b.id);
       if (!seed) return b;
-      return { ...b, t: seed.t, s: seed.s, my: seed.my, finish: seed.finish || '', n: seed.n || '' };
+      return { ...b, t: seed.t, s: seed.s, my: seed.my, y: seed.y, finish: seed.finish || '', n: seed.n || '' };
     });
     try { localStorage.setItem(STORE, JSON.stringify(out)); } catch (e) { /* приватный режим */ }
     saveVersion();
@@ -240,6 +240,12 @@
       ? `«${best.t}» (${best.d >= 0 ? '+' : ''}${best.d.toFixed(2).replace('.', ',')})`
       : '—';
 
+    const byRating = {};
+    rated.forEach((b) => { byRating[b.my] = (byRating[b.my] || 0) + 1; });
+    const mode = Object.entries(byRating).sort((x, y) => y[1] - x[1])[0];
+    const modeRating = mode ? Number(mode[0]).toFixed(1) : '—';
+    const modeCount = mode ? mode[1] : 0;
+
     const geo = {};
     state.books.forEach((b) => { if (b.c) geo[b.c] = (geo[b.c] || 0) + 1; });
     const rest = Object.entries(geo).filter(([c]) => c !== 'США' && c !== 'Россия');
@@ -269,6 +275,8 @@
     set('geoRestN', rest.length);
     set('geoRestBooks', rest.reduce((s, [, n]) => s + n, 0));
     set('planTotal', PLAN_2027.length);
+    set('modeRating', modeRating);
+    set('modeCount', modeCount);
     $$('[data-author]').forEach((el) => {
       el.textContent = state.books.filter((b) => b.k === el.dataset.author).length;
     });
@@ -297,7 +305,7 @@
       <div class="bar" style="--h:${(n / max) * 100}">
         <span class="bar__v">${n}</span>
         <span class="bar__col"></span>
-        <span class="bar__k">${val.toFixed(1)}</span>
+        <span class="bar__k">${ratingText(val)}</span>
       </div>`).join('');
   }
 
