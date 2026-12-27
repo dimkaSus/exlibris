@@ -89,7 +89,7 @@
     };
   }
 
-  const DEFAULT_QUOTAS = { women: 2, nonfiction: 1, newCountry: 2 };
+  const DEFAULT_QUOTAS = { women: 4, nonfiction: 2, newCountry: 4, canon: 5 };
 
   function similarity(a, b) {
     let s = 0;
@@ -117,13 +117,15 @@
       if (key === 'women') return picked.filter((x) => x.f).length;
       if (key === 'nonfiction') return picked.filter((x) => x.g[0] === 'nonfiction').length;
       if (key === 'newCountry') return picked.filter((x) => x.newCountry).length;
+      if (key === 'canon') return picked.filter((x) => x.grp === 'canon').length;
       return 0;
     };
     const need = (picked, key) => Math.max(0, (quotas[key] || 0) - met(picked, key));
     const satisfiesNeed = (c, picked) =>
       (need(picked, 'women') > 0 && c.f) ||
       (need(picked, 'nonfiction') > 0 && c.g[0] === 'nonfiction') ||
-      (need(picked, 'newCountry') > 0 && c.newCountry);
+      (need(picked, 'newCountry') > 0 && c.newCountry) ||
+      (need(picked, 'canon') > 0 && c.grp === 'canon');
 
     const picked = [];
     const rest = pool.slice();

@@ -554,6 +554,7 @@
   function renderRecs() {
     const groups = [
       { key: 'author', title: 'Добить своих', note: 'авторы, которые уже работают' },
+      { key: 'canon', title: 'Канон и вызов', note: 'модернизм и постмодерн, большие формы' },
       { key: 'gap', title: 'Зияющие дыры', note: 'того, чего нет на полке' },
       { key: 'formula', title: 'Формула вкуса', note: 'по вектору, а не по жанру' }
     ];
@@ -563,7 +564,7 @@
     const ranked = model.select(profile, REC_CANDIDATES, {
       dismissed: state.dismissed,
       exclude: PLAN_2027.map((p) => p.t),
-      limit: 12
+      limit: 24
     });
 
     if (!ranked.length) {
@@ -576,9 +577,12 @@
       return `<div class="recgroup">
         <div class="recgroup__head"><h3>${g.title}</h3><span>${g.note}</span></div>
         ${items.map((r) => {
-          const why = r.authorMean
-            ? `оценено ${r.authorBooks} кн. автора, средняя ${r.authorMean.toFixed(2).replace('.', ',')}`
-            : 'автор на полке не проверен';
+          const facts = [];
+          if (r.authorMean) facts.push(`оценено ${r.authorBooks} кн. автора, средняя ${r.authorMean.toFixed(2).replace('.', ',')}`);
+          else if (r.gaps.includes('автор на полке, не прочитан')) facts.push('автор на полке, не прочитан');
+          else facts.push('новый автор');
+          if (r.pages) facts.push(r.pages + ' стр.');
+          r.gaps.filter((g) => g !== 'нет автора' && g !== 'автор на полке, не прочитан').forEach((g) => facts.push(g));
           return `<article class="reccard">
             ${coverHTML({ id: 'rec-' + hash(r.t), t: r.t, a: r.a, g: r.g, y: '', my: 0 }, 'cover--sm')}
             <div class="reccard__body">
@@ -588,7 +592,7 @@
               <p class="reccard__t">${esc(r.t)}</p>
               <p class="reccard__a">${esc(r.a)}</p>
               <p class="reccard__why">${esc(r.why)}</p>
-              <p class="reccard__facts">${esc(why)}${r.pages ? ' · ' + r.pages + ' стр.' : ''}${r.gaps.length ? ' · ' + esc(r.gaps.join(', ')) : ''}</p>
+              <p class="reccard__facts">${esc(facts.join(' · '))}</p>
               <div class="reccard__actions">
                 <button class="linkbtn reccard__add" type="button" data-rec="${esc(r.t)}">в беклог <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
                 <button class="linkbtn linkbtn--danger" type="button" data-dismiss="${esc(r.t)}">не интересно</button>
