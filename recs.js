@@ -5,7 +5,8 @@
                   + байесовская средняя автора
      strategic  — польза: что книга добавляет библиотеке
                   (новый автор, женщина-автор, новая страна, нон-фикшн)
-   Итог сортировки: 0.65 * taste + 0.35 * strategic.
+   Итог сортировки: 0.9 * taste + 0.1 * strategic — рекомендация прежде всего
+   про попадание; польза работает бонусом и квотами отбора, а не целью.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -56,26 +57,32 @@
     });
     const genreFit = den ? num / den : profile.globalW;
 
-    // автор: байесовская средняя с усадкой к общей оценке
+    // автор: байесовская средняя с усадкой к общей оценке.
+    // Автор на полке, но без оценок (книга в беклоге) — доверия нет, но и
+    // новизной он не считается: жанр без штрафа и отдельная полу-дыра.
     const a = profile.authors[c.k];
-    const conf = a ? a.n / (a.n + SHRINK) : 0;
+    const onShelf = profile.shelfKeys.has(c.k);
     const bayes = a ? (a.sum + SHRINK * profile.globalMean) / (a.n + SHRINK) : profile.globalMean;
-    const authorFit = a ? clamp((bayes - 3.5) / 1.5) : genreFit * 0.9;
+    const authorFit = a ? clamp((bayes - 3.5) / 1.5) : (onShelf ? genreFit : genreFit * 0.9);
     const taste = clamp(0.65 * authorFit + 0.35 * genreFit);
 
     // польза: сильнейшая из дыр, которую закрывает книга, плюс новизна
     const gaps = [];
-    if (!profile.shelfKeys.has(c.k)) gaps.push({ k: 'нет автора', v: 1.0 });
+    if (!onShelf) gaps.push({ k: 'нет автора', v: 1.0 });
+    else if (!a) gaps.push({ k: 'автор на полке, не прочитан', v: 0.55 });
     if (c.f) gaps.push({ k: 'женщина-автор', v: 0.8 });
     if (c.c && !profile.countries.has(c.c)) gaps.push({ k: 'новая страна', v: 0.75 });
     if (c.g[0] === 'nonfiction') gaps.push({ k: 'нон-фикшн', v: 0.5 });
     const gap = gaps.length ? Math.max(...gaps.map((x) => x.v)) : 0;
     const strategic = clamp(0.75 * gap + 0.25 * (1 - genreFit));
 
+    const taste100 = Math.round(taste * 100);
+    const strategic100 = Math.round(strategic * 100);
     return {
-      taste: Math.round(taste * 100),
-      strategic: Math.round(strategic * 100),
-      score: 0.65 * taste + 0.35 * strategic,
+      taste: taste100,
+      strategic: strategic100,
+      // шкала 0–100, как у taste и strategic: MMR делит score на 100
+      score: 0.9 * taste100 + 0.1 * strategic100,
       authorBooks: a ? a.n : 0,
       authorMean: a ? a.sum / a.n : null,
       gaps: gaps.map((x) => x.k)
