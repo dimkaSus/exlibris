@@ -1,0 +1,62 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T07:46:33.569Z",
+        "reason": "Deliberate editorial device: numbered chapter marks 01-05 mirror the nav and hero index"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T07:46:33.573Z",
+        "reason": "Ex-libris print-magazine register: Cormorant Garamond italic line is the site identity"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T07:46:33.578Z",
+        "reason": "Masthead dateline with live data (years, book count), no pill chip"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T07:46:33.591Z",
+        "reason": "Russian typography: the dash is standard punctuation in the copy"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T07:46:40.048Z",
+        "reason": "Ruled-paper and perforation motif of the paper section"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T07:46:40.053Z",
+        "reason": "Author ticker as newspaper spine; reduced-motion shortens animation"
+      }
+    ]
+  }
+}
