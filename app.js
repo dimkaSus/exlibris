@@ -649,7 +649,7 @@
       if (b.s !== 'read') state.books[i] = { ...b, s: 'read', finish: b.finish || today };
     } else {
       state.books.push({
-        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: '', y: p.y || 0, gr: p.gr || 0,
+        id: 'plan-' + hash(p.t), t: p.t, a: p.a, k: p.k, g: [p.g], c: p.c || '', y: p.y || 0, gr: p.gr || 0,
         gid: p.gid || '', pages: p.pages || 0, my: 0,
         s: 'read', d: today, finish: today, n: 'Из плана 2027 · Q' + p.q
       });
