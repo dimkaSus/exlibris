@@ -649,9 +649,16 @@
 
   /* ---------- модалка ---------- */
   const modal = $('#modal');
+  // фон уводится из фокуса и таб-порядка, пока диалог открыт
+  const pageRegions = [$('.nav'), $('main')].filter(Boolean);
   let editingId = null;
   let draftRating = 0;
   let lastFocus = null;
+
+  function modalFocusables() {
+    return $$('.modal__panel button, .modal__panel input, .modal__panel select, .modal__panel textarea, .modal__panel a[href]')
+      .filter((el) => !el.disabled && el.getClientRects().length > 0);
+  }
 
   function setRatingUI(v) {
     draftRating = v;
@@ -688,7 +695,7 @@
 
   function openModal(book) {
     editingId = book ? book.id : null;
-    lastFocus = document.activeElement;
+    lastFocus = document.activeElement === document.body ? null : document.activeElement;
     const b = book || { t: '', a: '', g: ['novel'], s: 'backlog', my: 0, d: new Date().toISOString().slice(0, 10), finish: '', gr: 0, n: '', c: '', y: '' };
     $('#modalKicker').textContent = book ? 'Карточка книги' : 'Новая книга';
     $('#modalTitle').textContent = book ? b.t : 'Добавить книгу';
@@ -710,6 +717,8 @@
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-locked');
+    pageRegions.forEach((el) => { el.inert = true; });
+    ['#fTitle', '#fAuthor'].forEach((sel) => $(sel).removeAttribute('aria-invalid'));
     setTimeout(() => $('#fTitle').focus(), 80);
   }
 
@@ -717,8 +726,10 @@
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('is-locked');
+    pageRegions.forEach((el) => { el.inert = false; });
     editingId = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    else if (modal.contains(document.activeElement)) document.activeElement.blur();
   }
 
   function currentDraft() {
@@ -912,23 +923,36 @@
       document.getElementById('collection').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
 
-    // модалка
+    // модалка: Escape закрывает, Tab ходит по кругу внутри панели
     modal.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeModal(); });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+      if (!modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const f = modalFocusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      const active = document.activeElement;
+      const inside = modal.contains(active);
+      if (e.shiftKey) {
+        if (!inside || active === first) { e.preventDefault(); last.focus(); }
+      } else if (!inside || active === last) { e.preventDefault(); first.focus(); }
     });
 
     ['#fTitle', '#fAuthor', '#fGenre'].forEach((sel) => {
       $(sel).addEventListener('input', refreshModalCover);
       $(sel).addEventListener('change', refreshModalCover);
     });
+    ['#fTitle', '#fAuthor'].forEach((sel) => {
+      $(sel).addEventListener('input', () => $(sel).removeAttribute('aria-invalid'));
+    });
 
     $('#bookForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const title = $('#fTitle').value.trim();
       const author = $('#fAuthor').value.trim();
-      if (!title) { $('#formErr').textContent = 'Нужно название.'; $('#fTitle').focus(); return; }
-      if (!author) { $('#formErr').textContent = 'Нужен автор.'; $('#fAuthor').focus(); return; }
+      if (!title) { $('#formErr').textContent = 'Нужно название.'; $('#fTitle').setAttribute('aria-invalid', 'true'); $('#fTitle').focus(); return; }
+      if (!author) { $('#formErr').textContent = 'Нужен автор.'; $('#fAuthor').setAttribute('aria-invalid', 'true'); $('#fAuthor').focus(); return; }
       const draft = currentDraft();
       if (editingId) {
         const i = state.books.findIndex((b) => b.id === editingId);

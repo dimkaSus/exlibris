@@ -132,7 +132,7 @@
           <p>Третья — планка. Оценки сжаты в верхнюю треть шкалы: 4.0 — «нормально», 4.5 — «хорошо», 5.0 — «попал». Ниже 4.0 всего <span data-stat="below4">2</span> книги из <span data-stat="ratedCount">76</span> — «Мы» и Empire V, обе 3.75; ниже 4.5 — <span data-stat="below45">36</span>. Средний <span data-stat="avg">4.45</span> — это не всеядность, а жёсткий фильтр на входе: на полку попадает то, что уже прошло проверку.</p>
         </div>
 
-        <aside class="profile__side">
+        <div class="profile__side">
           <div class="vector">
             <p class="vector__title">Вектор вкуса</p>
             <div class="vector__row"><span>Сложность</span><i style="--v:92%"><b></b></i><em>92</em></div>
@@ -153,7 +153,7 @@
           </div>
 
           <div class="stamp" aria-hidden="true"><b data-stat="avg">4.45</b><span>средний балл<br><span data-stat="ratedCount">76</span> оценок</span></div>
-        </aside>
+        </div>
       </div>
 
       <div class="traits">
@@ -446,8 +446,8 @@
       </div>
       <div class="field field--row">
         <div>
-          <label for="fRating">Оценка</label>
-          <div class="ratinginput" id="fRatingWrap" role="group" aria-label="Оценка от 0 до 5">
+          <span class="field-label" id="fRatingLabel">Оценка</span>
+          <div class="ratinginput" id="fRatingWrap" role="group" aria-labelledby="fRatingLabel" aria-describedby="ratingVal">
             <button type="button" class="ratinginput__clear" id="clearRating">сброс</button>
           </div>
         </div>

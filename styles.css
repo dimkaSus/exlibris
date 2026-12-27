@@ -545,8 +545,8 @@ ul,ol{padding:0;list-style:none}
 .foot__up:hover .ico{transform:rotate(-90deg) translateX(4px)}
 
 /* ---------- модалка ---------- */
-.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.modal.is-open{opacity:1;visibility:visible}
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.modal.is-open{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 .modal__scrim{position:absolute;inset:0;background:rgba(5,4,4,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .modal__panel{
   position:relative;width:min(880px,100%);max-height:calc(100svh - 48px);overflow:auto;
@@ -568,7 +568,7 @@ ul,ol{padding:0;list-style:none}
 #modalTitle{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field--row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.field label,.field .field-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .field input,.field select,.field textarea{
   width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:2px;
   color:var(--text);font-family:var(--sans);font-size:13px;padding:10px 12px;outline:none;
